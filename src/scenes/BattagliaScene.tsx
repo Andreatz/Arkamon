@@ -1809,6 +1809,10 @@ export function BattagliaScene() {
       : 'La regia continua senza votazione: il rivale sceglie automaticamente.', true)
   }
 
+  const waitingForGuest = audienceChoice?.request.channel === 'boss'
+  const showPlayerCommands = !waitingForGuest && !terminata && !mostraMoseB && !attesaPassaggio && !attesaAvversario && !scambioRichiesto && !scambioB
+  const showRivalCommands = !waitingForGuest && mostraMoseB && !terminata && !scambioRichiesto && !scambioB
+
   const bgBattaglia = customBattleBackground
     ? assetUrl(customBattleBackground)
     : getBackground(luogoRitorno) ?? BATTLE_BG_DEFAULT
@@ -1853,10 +1857,10 @@ export function BattagliaScene() {
       <BattleLogPanel chronicle={chronicle} busy={azioneInCorso || coinOpen || !!statusRoll} />
       {previewView === 'dice' && <DiceRollOverlay staticPreview roll={{ id: -1, side: 'A', moveName: 'Attacco di esempio', rolls: [2, 4, 6], increment: 2, damage: 14 }} />}
       {previewView === 'bag' && <BattleItemDialog squad={squadraA} inventory={giocatore.inventario} onUse={() => ({ ok: false, message: 'Anteprima del layout: nessun oggetto usato.' })} onClose={() => {}} />}
-      {!terminata && <button type="button" data-battle-bag-command="" className="absolute bottom-3 right-3 z-[var(--battle-z-command)] rounded border border-violet-300 bg-slate-950 px-3 py-2 text-sm text-white" disabled={!turnoA || azioneInCorso || coinOpen || !!statusRoll || !!attesaAvversario || !!attesaPassaggio || !!scambioRichiesto || !!scambioB || !!mostraMoseB} onClick={() => setBagOpen(true)}>Borsa</button>}
+      {!waitingForGuest && !terminata && <button type="button" data-battle-bag-command="" className="absolute bottom-3 right-3 z-[var(--battle-z-command)] rounded border border-violet-300 bg-slate-950 px-3 py-2 text-sm text-white" disabled={!turnoA || azioneInCorso || coinOpen || !!statusRoll || !!attesaAvversario || !!attesaPassaggio || !!scambioRichiesto || !!scambioB || !!mostraMoseB} onClick={() => setBagOpen(true)}>Borsa</button>}
       {bagOpen && <BattleItemDialog squad={squadraA} inventory={giocatore.inventario} onUse={eseguiOggetto} onClose={() => setBagOpen(false)} boostBlocked={boostBlockedReason(battaglia)} activeBoosts={battaglia?.boost} />}
       {/* 8 dicembre 2026: la borsa dello sfidato, nel suo turno della sfida fra i giocatori. */}
-      {!terminata && isDuel && mostraMoseB && !scambioRichiesto && !scambioB && avversarioDuello && <button type="button" data-battle-bag-command="B" className="absolute bottom-3 left-3 z-[var(--battle-z-command)] rounded border border-violet-300 bg-slate-950 px-3 py-2 text-sm text-white" disabled={azioneInCorso || coinOpen || !!statusRoll} onClick={() => setBagOpenB(true)}>Borsa di {avversarioDuello.nome || `Giocatore ${avversarioDuello.id}`}</button>}
+      {showRivalCommands && isDuel && avversarioDuello && <button type="button" data-battle-bag-command="B" className="absolute bottom-3 left-3 z-[var(--battle-z-command)] rounded border border-violet-300 bg-slate-950 px-3 py-2 text-sm text-white" disabled={azioneInCorso || coinOpen || !!statusRoll} onClick={() => setBagOpenB(true)}>Borsa di {avversarioDuello.nome || `Giocatore ${avversarioDuello.id}`}</button>}
       {bagOpenB && avversarioDuello && <BattleItemDialog squad={squadraB} inventory={avversarioDuello.inventario} onUse={eseguiOggettoB} onClose={() => setBagOpenB(false)} boostBlocked={boostBlockedReason(battaglia)} activeBoosts={undefined} />}
       {audienceChoice && !terminata && <BattleAudienceOverlay
         request={audienceChoice.request} round={audienceVote.round} status={audienceVote.status}
@@ -2053,7 +2057,7 @@ export function BattagliaScene() {
       </BattleLayoutItem>
 
       {/* A battaglia conclusa i messaggi passano nella scheda del risultato: due riquadri sovrapposti erano illeggibili. */}
-      {(layoutEditing || (!terminata && (infoBoxMessaggi.length > 0 || !!attesaAvversario || (!!moveHint && !azioneInCorso)))) && (
+      {!waitingForGuest && (layoutEditing || (!terminata && (infoBoxMessaggi.length > 0 || !!attesaAvversario || (!!moveHint && !azioneInCorso)))) && (
         <BattleLayoutItem
           layoutKey="infoBox"
           label="Box messaggi"
@@ -2071,7 +2075,7 @@ export function BattagliaScene() {
         </BattleLayoutItem>
       )}
 
-      {indicePriorita !== null && !layoutEditing && (
+      {!waitingForGuest && indicePriorita !== null && !layoutEditing && (
         <div className="battle-priority-window" role="group" aria-label="Mossa prioritaria">
           <p>{pkmnA.nome} è paralizzato ma può curarsi per primo.</p>
           <GameButton tone="primary" onClick={usaMossaPrioritaria} disabled={azioneInCorso}>
@@ -2080,7 +2084,7 @@ export function BattagliaScene() {
         </div>
       )}
 
-      {!terminata && !mostraMoseB && !attesaPassaggio && !attesaAvversario && !scambioRichiesto && !scambioB && (
+      {showPlayerCommands && (
         <BattleLayoutItem
           layoutKey="playerMoves"
           label="Mosse giocatore"
@@ -2133,7 +2137,7 @@ export function BattagliaScene() {
         </BattleLayoutItem>
       )}
 
-      {!terminata && !mostraMoseB && !attesaPassaggio && !attesaAvversario && !scambioRichiesto && !scambioB && (
+      {showPlayerCommands && (
         <BattleLayoutItem
           layoutKey="playerSupreme"
           label="Suprema giocatore"
@@ -2151,7 +2155,7 @@ export function BattagliaScene() {
         </BattleLayoutItem>
       )}
 
-      {(isPvP || audienceChannelForBattle(battaglia) === 'boss') && mostraMoseB && !terminata && !scambioRichiesto && !scambioB && (
+      {(isPvP || audienceChannelForBattle(battaglia) === 'boss') && showRivalCommands && (
         <BattleLayoutItem
           layoutKey="enemyMoves"
           label="Mosse rivale"
@@ -2183,7 +2187,7 @@ export function BattagliaScene() {
         </BattleLayoutItem>
       )}
 
-      {isPvP && mostraMoseB && !terminata && !scambioRichiesto && !scambioB && (
+      {isPvP && showRivalCommands && (
         <BattleLayoutItem
           layoutKey="enemySupreme"
           label="Suprema rivale"
