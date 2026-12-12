@@ -27,8 +27,7 @@ export const ITEM_ICONS: Record<string, string> = {
 export function itemIconId(itemId: string): string {
   if (itemId === 'awakening') return 'item-awakening'
   if (itemId === 'paralysis-heal') return 'item-paralysis-heal'
-  // 11 dicembre 2026: gli oggetti di missione (volantini, abbonamento, verbali…) non hanno un'icona dipinta. Senza questo
-  // ripiego l'icona era «undefined» e la borsa andava in errore («Questa schermata non è disponibile»).
+  // Le icone di missione usano l'id dell'oggetto. GameArt lo associa al file illustrato.
   return ITEM_ICONS[itemId] ?? `item-${itemId}`
 }
 const ICON_GLYPHS: Record<string, string> = {

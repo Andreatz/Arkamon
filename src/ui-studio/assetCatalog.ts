@@ -2195,9 +2195,23 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/game-art/item-abbonamento.webp",
+    "name": "item abbonamento",
+    "source": "/ui/game-art/item-abbonamento.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/game-art/item-antidote.webp",
     "name": "item antidote",
     "source": "/ui/game-art/item-antidote.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/item-appuntamento-poggio.webp",
+    "name": "item appuntamento poggio",
+    "source": "/ui/game-art/item-appuntamento-poggio.webp",
     "category": "Asset originali",
     "kind": "image"
   },
@@ -2216,6 +2230,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/game-art/item-biglietto-traghetto.webp",
+    "name": "item biglietto traghetto",
+    "source": "/ui/game-art/item-biglietto-traghetto.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/game-art/item-boost-danno.webp",
     "name": "item boost danno",
     "source": "/ui/game-art/item-boost-danno.webp",
@@ -2230,6 +2251,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/game-art/item-cornetto.webp",
+    "name": "item cornetto",
+    "source": "/ui/game-art/item-cornetto.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/game-art/item-cura-totale.webp",
     "name": "item cura totale",
     "source": "/ui/game-art/item-cura-totale.webp",
@@ -2240,6 +2268,20 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "id": "builtin:ui/game-art/item-iperpozione.webp",
     "name": "item iperpozione",
     "source": "/ui/game-art/item-iperpozione.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/item-libro-chrollo.webp",
+    "name": "item libro chrollo",
+    "source": "/ui/game-art/item-libro-chrollo.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/item-maglia-lazio.webp",
+    "name": "item maglia lazio",
+    "source": "/ui/game-art/item-maglia-lazio.webp",
     "category": "Asset originali",
     "kind": "image"
   },
@@ -2293,6 +2335,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/game-art/item-ricevuta-volantino.webp",
+    "name": "item ricevuta volantino",
+    "source": "/ui/game-art/item-ricevuta-volantino.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/game-art/item-sacchettino-supremo.webp",
     "name": "item sacchettino supremo",
     "source": "/ui/game-art/item-sacchettino-supremo.webp",
@@ -2317,6 +2366,27 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "id": "builtin:ui/game-art/item-ultra-sacchettino.webp",
     "name": "item ultra sacchettino",
     "source": "/ui/game-art/item-ultra-sacchettino.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/item-verbale-bicicletta.webp",
+    "name": "item verbale bicicletta",
+    "source": "/ui/game-art/item-verbale-bicicletta.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/item-verbale-monopattino.webp",
+    "name": "item verbale monopattino",
+    "source": "/ui/game-art/item-verbale-monopattino.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/item-volantino.webp",
+    "name": "item volantino",
+    "source": "/ui/game-art/item-volantino.webp",
     "category": "Asset originali",
     "kind": "image"
   },
@@ -2506,6 +2576,167 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "id": "builtin:ui/game-art/pawn-player-2-jump.webp",
     "name": "pawn player 2 jump",
     "source": "/ui/game-art/pawn-player-2-jump.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-arena-lega.webp",
+    "name": "place arena lega",
+    "source": "/ui/game-art/place-arena-lega.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-biblioteca.webp",
+    "name": "place biblioteca",
+    "source": "/ui/game-art/place-biblioteca.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-cantiere.webp",
+    "name": "place cantiere",
+    "source": "/ui/game-art/place-cantiere.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-carcere.webp",
+    "name": "place carcere",
+    "source": "/ui/game-art/place-carcere.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-cattedrale.webp",
+    "name": "place cattedrale",
+    "source": "/ui/game-art/place-cattedrale.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-cestino.webp",
+    "name": "place cestino",
+    "source": "/ui/game-art/place-cestino.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-cinema.webp",
+    "name": "place cinema",
+    "source": "/ui/game-art/place-cinema.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-coriandoli.webp",
+    "name": "place coriandoli",
+    "source": "/ui/game-art/place-coriandoli.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-edicola.webp",
+    "name": "place edicola",
+    "source": "/ui/game-art/place-edicola.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-funivia.webp",
+    "name": "place funivia",
+    "source": "/ui/game-art/place-funivia.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-furto.webp",
+    "name": "place furto",
+    "source": "/ui/game-art/place-furto.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-libreria-muori.webp",
+    "name": "place libreria muori",
+    "source": "/ui/game-art/place-libreria-muori.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-moda-meme.webp",
+    "name": "place moda meme",
+    "source": "/ui/game-art/place-moda-meme.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-museo-egizio.webp",
+    "name": "place museo egizio",
+    "source": "/ui/game-art/place-museo-egizio.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-passaggio-grotta.webp",
+    "name": "place passaggio grotta",
+    "source": "/ui/game-art/place-passaggio-grotta.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-porta-blindata.webp",
+    "name": "place porta blindata",
+    "source": "/ui/game-art/place-porta-blindata.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-stadio-pescara.webp",
+    "name": "place stadio pescara",
+    "source": "/ui/game-art/place-stadio-pescara.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-stadio-roma.webp",
+    "name": "place stadio roma",
+    "source": "/ui/game-art/place-stadio-roma.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-stele-draghi.webp",
+    "name": "place stele draghi",
+    "source": "/ui/game-art/place-stele-draghi.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-teletrasporto.webp",
+    "name": "place teletrasporto",
+    "source": "/ui/game-art/place-teletrasporto.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-terminale-towers.webp",
+    "name": "place terminale towers",
+    "source": "/ui/game-art/place-terminale-towers.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-traghetto.webp",
+    "name": "place traghetto",
+    "source": "/ui/game-art/place-traghetto.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/game-art/place-volantino-arkamarket.webp",
+    "name": "place volantino arkamarket",
+    "source": "/ui/game-art/place-volantino-arkamarket.webp",
     "category": "Asset originali",
     "kind": "image"
   },
@@ -2951,6 +3182,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/npc-figure/npc-cittadino-volantino.webp",
+    "name": "npc cittadino volantino",
+    "source": "/ui/npc-figure/npc-cittadino-volantino.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/npc-figure/npc-cloirid.webp",
     "name": "npc cloirid",
     "source": "/ui/npc-figure/npc-cloirid.webp",
@@ -2961,6 +3199,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "id": "builtin:ui/npc-figure/npc-collezionista-mattia.webp",
     "name": "npc collezionista mattia",
     "source": "/ui/npc-figure/npc-collezionista-mattia.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc-figure/npc-commessa-bici.webp",
+    "name": "npc commessa bici",
+    "source": "/ui/npc-figure/npc-commessa-bici.webp",
     "category": "Asset originali",
     "kind": "image"
   },
@@ -3056,6 +3301,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/npc-figure/npc-ex-studente.webp",
+    "name": "npc ex studente",
+    "source": "/ui/npc-figure/npc-ex-studente.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/npc-figure/npc-fabio.webp",
     "name": "npc fabio",
     "source": "/ui/npc-figure/npc-fabio.webp",
@@ -3066,6 +3318,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "id": "builtin:ui/npc-figure/npc-fan-blink.webp",
     "name": "npc fan blink",
     "source": "/ui/npc-figure/npc-fan-blink.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc-figure/npc-fan-capopalestra.webp",
+    "name": "npc fan capopalestra",
+    "source": "/ui/npc-figure/npc-fan-capopalestra.webp",
     "category": "Asset originali",
     "kind": "image"
   },
@@ -3231,6 +3490,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/npc-figure/npc-mamma.webp",
+    "name": "npc mamma",
+    "source": "/ui/npc-figure/npc-mamma.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/npc-figure/npc-manlio.webp",
     "name": "npc manlio",
     "source": "/ui/npc-figure/npc-manlio.webp",
@@ -3339,6 +3605,34 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "id": "builtin:ui/npc-figure/npc-pablo-spazzino.webp",
     "name": "npc pablo spazzino",
     "source": "/ui/npc-figure/npc-pablo-spazzino.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc-figure/npc-passante-informato.webp",
+    "name": "npc passante informato",
+    "source": "/ui/npc-figure/npc-passante-informato.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc-figure/npc-passante-preoccupato.webp",
+    "name": "npc passante preoccupato",
+    "source": "/ui/npc-figure/npc-passante-preoccupato.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc-figure/npc-passante-snob.webp",
+    "name": "npc passante snob",
+    "source": "/ui/npc-figure/npc-passante-snob.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc-figure/npc-passante.webp",
+    "name": "npc passante",
+    "source": "/ui/npc-figure/npc-passante.webp",
     "category": "Asset originali",
     "kind": "image"
   },
@@ -3539,6 +3833,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/npc-figure/npc-vecchio-alpinista.webp",
+    "name": "npc vecchio alpinista",
+    "source": "/ui/npc-figure/npc-vecchio-alpinista.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/npc-figure/npc-vedetta-losca.webp",
     "name": "npc vedetta losca",
     "source": "/ui/npc-figure/npc-vedetta-losca.webp",
@@ -3619,6 +3920,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "id": "builtin:ui/npc-figure/npc-vulcanologa-elisa.webp",
     "name": "npc vulcanologa elisa",
     "source": "/ui/npc-figure/npc-vulcanologa-elisa.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc-figure/npc-w4kk0.webp",
+    "name": "npc w4kk0",
+    "source": "/ui/npc-figure/npc-w4kk0.webp",
     "category": "Asset originali",
     "kind": "image"
   },
@@ -4092,6 +4400,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/npc/npc-cittadino-volantino.webp",
+    "name": "npc cittadino volantino",
+    "source": "/ui/npc/npc-cittadino-volantino.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/npc/npc-cloirid.webp",
     "name": "npc cloirid",
     "source": "/ui/npc/npc-cloirid.webp",
@@ -4102,6 +4417,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "id": "builtin:ui/npc/npc-collezionista-mattia.webp",
     "name": "npc collezionista mattia",
     "source": "/ui/npc/npc-collezionista-mattia.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc/npc-commessa-bici.webp",
+    "name": "npc commessa bici",
+    "source": "/ui/npc/npc-commessa-bici.webp",
     "category": "Asset originali",
     "kind": "image"
   },
@@ -4197,6 +4519,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/npc/npc-ex-studente.webp",
+    "name": "npc ex studente",
+    "source": "/ui/npc/npc-ex-studente.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/npc/npc-fabio.webp",
     "name": "npc fabio",
     "source": "/ui/npc/npc-fabio.webp",
@@ -4207,6 +4536,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "id": "builtin:ui/npc/npc-fan-blink.webp",
     "name": "npc fan blink",
     "source": "/ui/npc/npc-fan-blink.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc/npc-fan-capopalestra.webp",
+    "name": "npc fan capopalestra",
+    "source": "/ui/npc/npc-fan-capopalestra.webp",
     "category": "Asset originali",
     "kind": "image"
   },
@@ -4372,6 +4708,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/npc/npc-mamma.webp",
+    "name": "npc mamma",
+    "source": "/ui/npc/npc-mamma.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/npc/npc-manlio.webp",
     "name": "npc manlio",
     "source": "/ui/npc/npc-manlio.webp",
@@ -4480,6 +4823,34 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "id": "builtin:ui/npc/npc-pablo-spazzino.webp",
     "name": "npc pablo spazzino",
     "source": "/ui/npc/npc-pablo-spazzino.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc/npc-passante-informato.webp",
+    "name": "npc passante informato",
+    "source": "/ui/npc/npc-passante-informato.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc/npc-passante-preoccupato.webp",
+    "name": "npc passante preoccupato",
+    "source": "/ui/npc/npc-passante-preoccupato.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc/npc-passante-snob.webp",
+    "name": "npc passante snob",
+    "source": "/ui/npc/npc-passante-snob.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc/npc-passante.webp",
+    "name": "npc passante",
+    "source": "/ui/npc/npc-passante.webp",
     "category": "Asset originali",
     "kind": "image"
   },
@@ -4680,6 +5051,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/npc/npc-vecchio-alpinista.webp",
+    "name": "npc vecchio alpinista",
+    "source": "/ui/npc/npc-vecchio-alpinista.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/npc/npc-vedetta-losca.webp",
     "name": "npc vedetta losca",
     "source": "/ui/npc/npc-vedetta-losca.webp",
@@ -4760,6 +5138,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "id": "builtin:ui/npc/npc-vulcanologa-elisa.webp",
     "name": "npc vulcanologa elisa",
     "source": "/ui/npc/npc-vulcanologa-elisa.webp",
+    "category": "Asset originali",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/npc/npc-w4kk0.webp",
+    "name": "npc w4kk0",
+    "source": "/ui/npc/npc-w4kk0.webp",
     "category": "Asset originali",
     "kind": "image"
   },
@@ -6318,6 +6703,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/reference-png/portrait-114.webp",
+    "name": "portrait 114",
+    "source": "/ui/reference-png/portrait-114.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/reference-png/portrait-115.webp",
     "name": "portrait 115",
     "source": "/ui/reference-png/portrait-115.webp",
@@ -6335,6 +6727,13 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "id": "builtin:ui/reference-png/portrait-117.webp",
     "name": "portrait 117",
     "source": "/ui/reference-png/portrait-117.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-118.webp",
+    "name": "portrait 118",
+    "source": "/ui/reference-png/portrait-118.webp",
     "category": "UI PNG fornita",
     "kind": "image"
   },
@@ -6437,9 +6836,520 @@ export const UI_BUILTIN_ASSETS: UiBuiltinAsset[] = [
     "kind": "image"
   },
   {
+    "id": "builtin:ui/reference-png/portrait-133.webp",
+    "name": "portrait 133",
+    "source": "/ui/reference-png/portrait-133.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
     "id": "builtin:ui/reference-png/portrait-134.webp",
     "name": "portrait 134",
     "source": "/ui/reference-png/portrait-134.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-135.webp",
+    "name": "portrait 135",
+    "source": "/ui/reference-png/portrait-135.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-136.webp",
+    "name": "portrait 136",
+    "source": "/ui/reference-png/portrait-136.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-137.webp",
+    "name": "portrait 137",
+    "source": "/ui/reference-png/portrait-137.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-138.webp",
+    "name": "portrait 138",
+    "source": "/ui/reference-png/portrait-138.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-139.webp",
+    "name": "portrait 139",
+    "source": "/ui/reference-png/portrait-139.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-140.webp",
+    "name": "portrait 140",
+    "source": "/ui/reference-png/portrait-140.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-141.webp",
+    "name": "portrait 141",
+    "source": "/ui/reference-png/portrait-141.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-142.webp",
+    "name": "portrait 142",
+    "source": "/ui/reference-png/portrait-142.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-143.webp",
+    "name": "portrait 143",
+    "source": "/ui/reference-png/portrait-143.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-144.webp",
+    "name": "portrait 144",
+    "source": "/ui/reference-png/portrait-144.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-145.webp",
+    "name": "portrait 145",
+    "source": "/ui/reference-png/portrait-145.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-146.webp",
+    "name": "portrait 146",
+    "source": "/ui/reference-png/portrait-146.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-147.webp",
+    "name": "portrait 147",
+    "source": "/ui/reference-png/portrait-147.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-148.webp",
+    "name": "portrait 148",
+    "source": "/ui/reference-png/portrait-148.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-149.webp",
+    "name": "portrait 149",
+    "source": "/ui/reference-png/portrait-149.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-150.webp",
+    "name": "portrait 150",
+    "source": "/ui/reference-png/portrait-150.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-151.webp",
+    "name": "portrait 151",
+    "source": "/ui/reference-png/portrait-151.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-152.webp",
+    "name": "portrait 152",
+    "source": "/ui/reference-png/portrait-152.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-153.webp",
+    "name": "portrait 153",
+    "source": "/ui/reference-png/portrait-153.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-154.webp",
+    "name": "portrait 154",
+    "source": "/ui/reference-png/portrait-154.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-155.webp",
+    "name": "portrait 155",
+    "source": "/ui/reference-png/portrait-155.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-156.webp",
+    "name": "portrait 156",
+    "source": "/ui/reference-png/portrait-156.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-157.webp",
+    "name": "portrait 157",
+    "source": "/ui/reference-png/portrait-157.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-158.webp",
+    "name": "portrait 158",
+    "source": "/ui/reference-png/portrait-158.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-159.webp",
+    "name": "portrait 159",
+    "source": "/ui/reference-png/portrait-159.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-160.webp",
+    "name": "portrait 160",
+    "source": "/ui/reference-png/portrait-160.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-161.webp",
+    "name": "portrait 161",
+    "source": "/ui/reference-png/portrait-161.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-162.webp",
+    "name": "portrait 162",
+    "source": "/ui/reference-png/portrait-162.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-163.webp",
+    "name": "portrait 163",
+    "source": "/ui/reference-png/portrait-163.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-164.webp",
+    "name": "portrait 164",
+    "source": "/ui/reference-png/portrait-164.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-165.webp",
+    "name": "portrait 165",
+    "source": "/ui/reference-png/portrait-165.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-166.webp",
+    "name": "portrait 166",
+    "source": "/ui/reference-png/portrait-166.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-167.webp",
+    "name": "portrait 167",
+    "source": "/ui/reference-png/portrait-167.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-168.webp",
+    "name": "portrait 168",
+    "source": "/ui/reference-png/portrait-168.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-169.webp",
+    "name": "portrait 169",
+    "source": "/ui/reference-png/portrait-169.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-170.webp",
+    "name": "portrait 170",
+    "source": "/ui/reference-png/portrait-170.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-171.webp",
+    "name": "portrait 171",
+    "source": "/ui/reference-png/portrait-171.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-172.webp",
+    "name": "portrait 172",
+    "source": "/ui/reference-png/portrait-172.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-173.webp",
+    "name": "portrait 173",
+    "source": "/ui/reference-png/portrait-173.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-174.webp",
+    "name": "portrait 174",
+    "source": "/ui/reference-png/portrait-174.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-175.webp",
+    "name": "portrait 175",
+    "source": "/ui/reference-png/portrait-175.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-176.webp",
+    "name": "portrait 176",
+    "source": "/ui/reference-png/portrait-176.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-177.webp",
+    "name": "portrait 177",
+    "source": "/ui/reference-png/portrait-177.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-178.webp",
+    "name": "portrait 178",
+    "source": "/ui/reference-png/portrait-178.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-179.webp",
+    "name": "portrait 179",
+    "source": "/ui/reference-png/portrait-179.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-180.webp",
+    "name": "portrait 180",
+    "source": "/ui/reference-png/portrait-180.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-181.webp",
+    "name": "portrait 181",
+    "source": "/ui/reference-png/portrait-181.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-182.webp",
+    "name": "portrait 182",
+    "source": "/ui/reference-png/portrait-182.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-183.webp",
+    "name": "portrait 183",
+    "source": "/ui/reference-png/portrait-183.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-184.webp",
+    "name": "portrait 184",
+    "source": "/ui/reference-png/portrait-184.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-185.webp",
+    "name": "portrait 185",
+    "source": "/ui/reference-png/portrait-185.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-186.webp",
+    "name": "portrait 186",
+    "source": "/ui/reference-png/portrait-186.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-187.webp",
+    "name": "portrait 187",
+    "source": "/ui/reference-png/portrait-187.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-188.webp",
+    "name": "portrait 188",
+    "source": "/ui/reference-png/portrait-188.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-189.webp",
+    "name": "portrait 189",
+    "source": "/ui/reference-png/portrait-189.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-190.webp",
+    "name": "portrait 190",
+    "source": "/ui/reference-png/portrait-190.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-191.webp",
+    "name": "portrait 191",
+    "source": "/ui/reference-png/portrait-191.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-192.webp",
+    "name": "portrait 192",
+    "source": "/ui/reference-png/portrait-192.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-193.webp",
+    "name": "portrait 193",
+    "source": "/ui/reference-png/portrait-193.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-194.webp",
+    "name": "portrait 194",
+    "source": "/ui/reference-png/portrait-194.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-195.webp",
+    "name": "portrait 195",
+    "source": "/ui/reference-png/portrait-195.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-196.webp",
+    "name": "portrait 196",
+    "source": "/ui/reference-png/portrait-196.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-197.webp",
+    "name": "portrait 197",
+    "source": "/ui/reference-png/portrait-197.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-198.webp",
+    "name": "portrait 198",
+    "source": "/ui/reference-png/portrait-198.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-199.webp",
+    "name": "portrait 199",
+    "source": "/ui/reference-png/portrait-199.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-200.webp",
+    "name": "portrait 200",
+    "source": "/ui/reference-png/portrait-200.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-201.webp",
+    "name": "portrait 201",
+    "source": "/ui/reference-png/portrait-201.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-202.webp",
+    "name": "portrait 202",
+    "source": "/ui/reference-png/portrait-202.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-203.webp",
+    "name": "portrait 203",
+    "source": "/ui/reference-png/portrait-203.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-204.webp",
+    "name": "portrait 204",
+    "source": "/ui/reference-png/portrait-204.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-205.webp",
+    "name": "portrait 205",
+    "source": "/ui/reference-png/portrait-205.webp",
+    "category": "UI PNG fornita",
+    "kind": "image"
+  },
+  {
+    "id": "builtin:ui/reference-png/portrait-206.webp",
+    "name": "portrait 206",
+    "source": "/ui/reference-png/portrait-206.webp",
     "category": "UI PNG fornita",
     "kind": "image"
   },

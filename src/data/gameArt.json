@@ -149,11 +149,25 @@
       "source": "inbox/icon-captured.jpg"
     },
     {
+      "id": "item-abbonamento",
+      "file": "item-abbonamento.webp",
+      "width": 512,
+      "height": 500,
+      "source": "inbox/item-abbonamento.png"
+    },
+    {
       "id": "item-antidote",
       "file": "item-antidote.webp",
       "width": 474,
       "height": 720,
       "source": "reference-assets/item-antidote"
+    },
+    {
+      "id": "item-appuntamento-poggio",
+      "file": "item-appuntamento-poggio.webp",
+      "width": 512,
+      "height": 476,
+      "source": "inbox/item-appuntamento-poggio.png"
     },
     {
       "id": "item-awakening",
@@ -170,6 +184,13 @@
       "source": "inbox/item-bicicletta.jpg"
     },
     {
+      "id": "item-biglietto-traghetto",
+      "file": "item-biglietto-traghetto.webp",
+      "width": 512,
+      "height": 432,
+      "source": "inbox/item-biglietto-traghetto.png"
+    },
+    {
       "id": "item-boost-danno",
       "file": "item-boost-danno.webp",
       "width": 471,
@@ -184,6 +205,13 @@
       "source": "inbox/item-boost-velocita.jpg"
     },
     {
+      "id": "item-cornetto",
+      "file": "item-cornetto.webp",
+      "width": 492,
+      "height": 512,
+      "source": "inbox/item-cornetto.png"
+    },
+    {
       "id": "item-cura-totale",
       "file": "item-cura-totale.webp",
       "width": 348,
@@ -196,6 +224,20 @@
       "width": 264,
       "height": 512,
       "source": "inbox/item-iperpozione.jpg"
+    },
+    {
+      "id": "item-libro-chrollo",
+      "file": "item-libro-chrollo.webp",
+      "width": 408,
+      "height": 512,
+      "source": "inbox/item-libro-chrollo.png"
+    },
+    {
+      "id": "item-maglia-lazio",
+      "file": "item-maglia-lazio.webp",
+      "width": 512,
+      "height": 494,
+      "source": "inbox/item-maglia-lazio.png"
     },
     {
       "id": "item-mega-sacchettino",
@@ -247,6 +289,13 @@
       "source": "reference-assets/item-revive"
     },
     {
+      "id": "item-ricevuta-volantino",
+      "file": "item-ricevuta-volantino.webp",
+      "width": 416,
+      "height": 512,
+      "source": "inbox/item-ricevuta-volantino.png"
+    },
+    {
       "id": "item-sacchettino",
       "file": "item-sacchettino.webp",
       "width": 438,
@@ -273,6 +322,27 @@
       "width": 428,
       "height": 512,
       "source": "inbox/item-ultra-sacchettino.jpg"
+    },
+    {
+      "id": "item-verbale-bicicletta",
+      "file": "item-verbale-bicicletta.webp",
+      "width": 411,
+      "height": 512,
+      "source": "inbox/item-verbale-bicicletta.png"
+    },
+    {
+      "id": "item-verbale-monopattino",
+      "file": "item-verbale-monopattino.webp",
+      "width": 408,
+      "height": 512,
+      "source": "inbox/item-verbale-monopattino.png"
+    },
+    {
+      "id": "item-volantino",
+      "file": "item-volantino.webp",
+      "width": 481,
+      "height": 512,
+      "source": "inbox/item-volantino.png"
     },
     {
       "id": "logo",
@@ -462,6 +532,167 @@
       "width": 666,
       "height": 700,
       "source": "inbox/pupazzetti/player-2-jump.png"
+    },
+    {
+      "id": "place-arena-lega",
+      "file": "place-arena-lega.webp",
+      "width": 1020,
+      "height": 1286,
+      "source": "inbox/place-arena-lega.png"
+    },
+    {
+      "id": "place-biblioteca",
+      "file": "place-biblioteca.webp",
+      "width": 952,
+      "height": 1400,
+      "source": "inbox/place-biblioteca.png"
+    },
+    {
+      "id": "place-cantiere",
+      "file": "place-cantiere.webp",
+      "width": 1008,
+      "height": 683,
+      "source": "inbox/place-cantiere.png"
+    },
+    {
+      "id": "place-carcere",
+      "file": "place-carcere.webp",
+      "width": 1013,
+      "height": 1103,
+      "source": "inbox/place-carcere.png"
+    },
+    {
+      "id": "place-cattedrale",
+      "file": "place-cattedrale.webp",
+      "width": 1007,
+      "height": 1308,
+      "source": "inbox/place-cattedrale.png"
+    },
+    {
+      "id": "place-cestino",
+      "file": "place-cestino.webp",
+      "width": 976,
+      "height": 1328,
+      "source": "inbox/place-cestino.png"
+    },
+    {
+      "id": "place-cinema",
+      "file": "place-cinema.webp",
+      "width": 1003,
+      "height": 1266,
+      "source": "inbox/place-cinema.png"
+    },
+    {
+      "id": "place-coriandoli",
+      "file": "place-coriandoli.webp",
+      "width": 983,
+      "height": 1337,
+      "source": "inbox/place-coriandoli.png"
+    },
+    {
+      "id": "place-edicola",
+      "file": "place-edicola.webp",
+      "width": 990,
+      "height": 1400,
+      "source": "inbox/place-edicola.png"
+    },
+    {
+      "id": "place-funivia",
+      "file": "place-funivia.webp",
+      "width": 1008,
+      "height": 1317,
+      "source": "inbox/place-funivia.png"
+    },
+    {
+      "id": "place-furto",
+      "file": "place-furto.webp",
+      "width": 1009,
+      "height": 1383,
+      "source": "inbox/place-furto.png"
+    },
+    {
+      "id": "place-libreria-muori",
+      "file": "place-libreria-muori.webp",
+      "width": 1007,
+      "height": 1187,
+      "source": "inbox/place-libreria-muori.png"
+    },
+    {
+      "id": "place-moda-meme",
+      "file": "place-moda-meme.webp",
+      "width": 985,
+      "height": 1381,
+      "source": "inbox/place-moda-meme.png"
+    },
+    {
+      "id": "place-museo-egizio",
+      "file": "place-museo-egizio.webp",
+      "width": 1014,
+      "height": 1298,
+      "source": "inbox/place-museo-egizio.png"
+    },
+    {
+      "id": "place-passaggio-grotta",
+      "file": "place-passaggio-grotta.webp",
+      "width": 1016,
+      "height": 1331,
+      "source": "inbox/place-passaggio-grotta.png"
+    },
+    {
+      "id": "place-porta-blindata",
+      "file": "place-porta-blindata.webp",
+      "width": 960,
+      "height": 1400,
+      "source": "inbox/place-porta-blindata.png"
+    },
+    {
+      "id": "place-stadio-pescara",
+      "file": "place-stadio-pescara.webp",
+      "width": 1019,
+      "height": 1076,
+      "source": "inbox/place-stadio-pescara.png"
+    },
+    {
+      "id": "place-stadio-roma",
+      "file": "place-stadio-roma.webp",
+      "width": 1003,
+      "height": 1053,
+      "source": "inbox/place-stadio-roma.png"
+    },
+    {
+      "id": "place-stele-draghi",
+      "file": "place-stele-draghi.webp",
+      "width": 1015,
+      "height": 1318,
+      "source": "inbox/place-stele-draghi.png"
+    },
+    {
+      "id": "place-teletrasporto",
+      "file": "place-teletrasporto.webp",
+      "width": 1024,
+      "height": 1157,
+      "source": "inbox/place-teletrasporto.png"
+    },
+    {
+      "id": "place-terminale-towers",
+      "file": "place-terminale-towers.webp",
+      "width": 975,
+      "height": 1400,
+      "source": "inbox/place-terminale-towers.png"
+    },
+    {
+      "id": "place-traghetto",
+      "file": "place-traghetto.webp",
+      "width": 996,
+      "height": 1262,
+      "source": "inbox/place-traghetto.png"
+    },
+    {
+      "id": "place-volantino-arkamarket",
+      "file": "place-volantino-arkamarket.webp",
+      "width": 930,
+      "height": 1400,
+      "source": "inbox/place-volantino-arkamarket.png"
     },
     {
       "id": "portrait-player-1",

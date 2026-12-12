@@ -52,7 +52,7 @@ export interface LocalMapBoardProps {
   /** Uscite: destinazione (luogo) per pallino. */
   exits?: Record<string, string>
   /** Pupazzetti degli NPC (5 dicembre 2026): figura intera e nome per pallino; prendono il posto della pietra. */
-  figures?: Record<string, { src: string; name: string }>
+  figures?: Record<string, { src: string; name: string; bust?: boolean }>
   /**
    * Regia (11 dicembre 2026): con questa funzione i pallini si trascinano sulla pittura invece di muovere la pedina.
    * Riceve la posizione in percentuale della pittura quando il pallino viene lasciato.
@@ -607,7 +607,7 @@ export function LocalMapBoard({
               {!stage && !figure && <span className="local-map-node-marker" aria-hidden="true" />}
               <span className="local-map-node-ring" aria-hidden="true" />
               {figure && <span className="local-map-node-base" aria-hidden="true" />}
-              {figure && <img className="local-map-node-figure" data-local-map-figure={node.id} src={figure.src} alt="" aria-hidden="true" draggable={false} loading="lazy" />}
+              {figure && <img className="local-map-node-figure" data-local-map-figure={node.id} data-bust={figure.bust || undefined} src={figure.src} alt="" aria-hidden="true" draggable={false} loading="lazy" />}
               {closed && <span className="local-map-node-barrier" aria-hidden="true" />}
               {kind && !figure && (stage && hasGameArt(`node-${kind}`)
                 ? <span className="local-map-node-medal" data-kind={kind} aria-hidden="true"><GameArt id={`node-${kind}`} /></span>
