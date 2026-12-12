@@ -210,7 +210,7 @@ for d in out:
     if d['action']['kind'] == 'trainer' and d['id'] in portrait_of: by_trainer.setdefault(str(d['action']['trainerId']), portrait_of[d['id']])
 for tid, t in trainers.items():
     if t['nome'] in P.TRAINERS: by_trainer.setdefault(str(tid), P.TRAINERS[t['nome']])
-portraits_text = json.dumps({'busts': sorted(set(P.BUSTS.values())), 'interactions': dict(sorted(portrait_of.items())), 'trainers': dict(sorted(by_trainer.items(), key=lambda x: int(x[0])))},
+portraits_text = json.dumps({'interactions': dict(sorted(portrait_of.items())), 'trainers': dict(sorted(by_trainer.items(), key=lambda x: int(x[0])))},
                             ensure_ascii=False, indent=1) + '\n'
 portraits_target = ROOT / 'src/data/npcPortraits.json'
 if check:
