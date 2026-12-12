@@ -143,3 +143,18 @@ describe('audience checkpoint preserves the mandatory status step on reload', ()
     expect(restoreBattleCheckpoint({ ...battle, pokemonB: { ...pokemon, hp: 0 }, checkpoint }).phase).toBe('opponent')
   })
 })
+
+it.each([npc, gym])('limita gli usi della cura per singola istanza contro $tipo', (trainer) => {
+  const healer = creaIstanza(17, 25)!
+  const requestFor = (spent: number) => makeAudienceRoundRequest({
+    ...battle, allenatoreId: trainer.id, usiMosse: { [healer.istanzaId]: { '224': spent } },
+  }, healer, target, 'uses', 2, 15)!
+  expect(requestFor(0).options[2].uses).toEqual({ remaining: 3, max: 3 })
+  expect(requestFor(2).options[2].uses).toEqual({ remaining: 1, max: 3 })
+  const exhausted = requestFor(3)
+  expect(exhausted.options[0].uses).toBeUndefined()
+  expect(exhausted.options[2].uses).toEqual({ remaining: 0, max: 3 })
+  expect(exhausted.fallbackIndex).not.toBe(2)
+  expect(validAudienceWinner({ ...pending, request: exhausted }, { ...round, ...exhausted,
+    resolution: exhausted.channel === 'boss' ? 'guest' : 'majority', winnerIndex: 2 }, healer, exhausted.turnKey)).toBeNull()
+})

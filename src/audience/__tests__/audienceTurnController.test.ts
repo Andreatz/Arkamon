@@ -155,3 +155,10 @@ describe('votazione del turno avversario', () => {
     expect(test.state()?.status).toBe('opening')
   })
 })
+
+it('riconosce una risposta con contatori diversi per la stessa mossa', () => {
+  const withUses = (remaining: number) => request.options.map(o => o.index === 2 ? { ...o, uses: { remaining, max: 3 } } : o)
+  const expected = { ...request, options: withUses(0) }
+  expect(audienceRoundMatchesRequest({ ...round, options: withUses(0) }, expected)).toBe(true)
+  expect(audienceRoundMatchesRequest({ ...round, options: withUses(1) }, expected)).toBe(false)
+})

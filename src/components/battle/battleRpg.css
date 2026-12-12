@@ -4,7 +4,24 @@
 .battle-move-button { touch-action: manipulation; }
 .battle-turn-label { font-size: clamp(17px, 1.35vw, 26px); line-height: 1.15; }
 .battle-message-lines { font-size: clamp(15px, 1.55vw, 27px); line-height: 1.2; }
-.battle-message-lines p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Il riquadro di regia è la misura minima. Le due metà dipinte si allungano insieme al testo. */
+.battle-message-panel {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 40px);
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max-content;
+  min-width: 100%;
+  max-width: var(--message-limit, 165%);
+  min-height: 100%;
+  padding: clamp(36px, 2.8vw, 64px) clamp(36px, 3.4vw, 84px);
+}
+.battle-message-lines { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
+.battle-message-lines p { margin-right: max(0%, var(--arka-layout-group-content-x, 0%)); }
+.battle-message-panel > .battle-opponent-command { --arka-layout-group-content-x: 0%; }
+[data-admin-layout-editing='true'] .battle-message-panel { max-width: 100%; }
 /* Audit fase 2: scheda di fine battaglia con il pannello comune (blu notte, filo d'oro) e testo minimo 14 px. */
 .battle-result-card { position: absolute; top: 24%; left: 30%; right: 30%; z-index: var(--battle-z-result); padding: 22px 28px; border: var(--arka-ui-frame); border-radius: var(--arka-ui-radius-lg); background: var(--arka-ui-surface); color: var(--arka-ui-ink); box-shadow: var(--arka-ui-frame-inset), var(--arka-ui-shadow-lg); font-family: var(--arka-ui-font-body); text-align: center; }
 .battle-result-card h2 { margin: 0; font: 600 clamp(26px, 2.4vw, 44px) / 1.05 var(--arka-ui-font-display); color: var(--arka-ui-gold-bright); text-shadow: 0 2px 4px #000c; }

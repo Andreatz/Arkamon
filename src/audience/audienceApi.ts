@@ -78,7 +78,10 @@ function parseOptions(value: unknown): AudienceMoveOption[] {
   const options = value.map((item) => {
     const v = object(item)
     if (typeof v.description !== 'string' || v.description.length > 2000) throw invalid()
-    return { index: index(v.index), moveId: integer(v.moveId, 1), name: text(v.name, 200), type: text(v.type, 100), description: v.description }
+    const uses = v.uses === undefined ? undefined : object(v.uses)
+    const max = uses && integer(uses.max, 1)
+    return { index: index(v.index), moveId: integer(v.moveId, 1), name: text(v.name, 200), type: text(v.type, 100), description: v.description,
+      ...(uses && max ? { uses: { remaining: integer(uses.remaining, 0, max), max } } : {}) }
   })
   if (new Set(options.map((v) => v.index)).size !== options.length) throw invalid()
   return options
@@ -90,7 +93,7 @@ export function validateAudienceRoundRequest(value: AudienceRoundRequest): Audie
   const fallbackIndex = index(v.fallbackIndex)
   const trainer = parseTrainer(v.trainer)
   const c = channel(v.channel)
-  if (!options.some((option) => option.index === fallbackIndex) || (c === 'npc') !== (trainer.kind === 'NPC')) throw invalid()
+  if (!options.some((option) => option.index === fallbackIndex && option.uses?.remaining !== 0) || (c === 'npc') !== (trainer.kind === 'NPC')) throw invalid()
   return { turnKey: text(v.turnKey, 500), channel: c, durationSeconds: integer(v.durationSeconds, 5, 120), trainer, pokemon: parsePokemon(v.pokemon), options, fallbackIndex }
 }
 
@@ -101,7 +104,7 @@ function parseRound(value: unknown): AudienceRound {
   if (!['open', 'closed', 'cancelled'].includes(String(v.status)) || !Array.isArray(v.counts) || v.counts.length !== 3) throw invalid()
   if (v.resolution !== null && !['majority', 'tie', 'no-votes', 'guest'].includes(String(v.resolution))) throw invalid()
   if ((v.channel === 'npc' && v.resolution === 'guest') || (v.channel === 'boss' && v.status === 'closed' && v.resolution !== 'guest')) throw invalid()
-  if (v.status === 'closed' && (winnerIndex === null || !options.some((option) => option.index === winnerIndex) || v.resolution === null)) throw invalid()
+  if (v.status === 'closed' && (winnerIndex === null || !options.some((option) => option.index === winnerIndex && option.uses?.remaining !== 0) || v.resolution === null)) throw invalid()
   if (v.status !== 'closed' && (winnerIndex !== null || v.resolution !== null)) throw invalid()
   const openedAt = integer(v.openedAt)
   const deadlineAt = integer(v.deadlineAt, openedAt)

@@ -7,6 +7,7 @@ export interface AudienceMoveOption {
   name: string
   type: string
   description: string
+  uses?: { remaining: number; max: number }
 }
 
 export interface AudienceTrainer {
