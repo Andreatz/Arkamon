@@ -50,11 +50,11 @@ def flyer_npc(punto, slug, minigame=False):
 
 def bike_shop(punto, city):
     return [
-        E(p=punto, k='place', slug='negozio-bici', title='Negozio Bici & Monopattino',
+        E(p=punto, k='place', slug='negozio-bici', npc='Commessa Bici & Monopattino', title='Negozio Bici & Monopattino',
           text=('Filiale ufficiale del negozio. Consegna 5 volantini ai cittadini interessati: con 5 ricevute ritiri gratis '
                 'la Bicicletta (movimento ×2 nei percorsi) oppure il Monopattino (movimento ×2 in città).'), repeatable=True),
-        E(p=punto, k='bike_reward', slug='premio-bici', title='Ritira la Bicicletta', item='bicycle'),
-        E(p=punto, k='bike_reward', slug='premio-monopattino', title='Ritira il Monopattino', item='scooter'),
+        E(p=punto, k='bike_reward', slug='premio-bici', npc='Commessa Bici & Monopattino', title='Ritira la Bicicletta', item='bicycle'),
+        E(p=punto, k='bike_reward', slug='premio-monopattino', npc='Commessa Bici & Monopattino', title='Ritira il Monopattino', item='scooter'),
     ]
 
 def edicola(punto, article, title='Edicola', teaser='Il giornale di oggi costa 200 monete. L’articolo lo legge solo chi lo compra.'):
@@ -272,13 +272,13 @@ R['Milano'] = [
       text='«Ma che fai, vai a giro nudo? Vatti a comprare qualcosa da mettere addosso!»'),
     E(p=6, k='npc', slug='passante-melia-6', title='Passante snob', npc='Passante milanese snob', repeatable=True, player=2,
       text='«Vai a giro con quegli stracci? Il mio cane è di gran lunga vestito meglio!»'),
-    E(p=24, k='npc', slug='avviso-1', title='Passante preoccupato', npc='Passante', repeatable=True,
+    E(p=24, k='npc', slug='avviso-1', title='Passante preoccupato', npc='Passante preoccupato', repeatable=True,
       text='«Occhio a proseguire da quella parte: ci sono un paio di tipi poco di buono che fermano chiunque abbia l’aria da allenatore!»'),
-    E(p=35, k='npc', slug='avviso-2', title='Passante preoccupato', npc='Passante', repeatable=True,
+    E(p=35, k='npc', slug='avviso-2', title='Passante preoccupato', npc='Passante preoccupato', repeatable=True,
       text='«Occhio a proseguire da quella parte: ci sono un paio di tipi poco di buono che fermano chiunque abbia l’aria da allenatore!»'),
-    E(p=40, k='npc', slug='dimi-power-scaling', title='Fan del capopalestra', npc='Passante', repeatable=True,
+    E(p=40, k='npc', slug='dimi-power-scaling', title='Fan del capopalestra', npc='Fan del capopalestra', repeatable=True,
       text='«Sai che il capopalestra sa tutto sul power scaling? Ti sa dire subito chi vincerà lo scontro!»'),
-    E(p=46, k='npc', slug='dimi-professore', title='Ex studente', npc='Passante', repeatable=True,
+    E(p=46, k='npc', slug='dimi-professore', title='Ex studente', npc='Ex studente', repeatable=True,
       text='«Prima di diventare capopalestra era un professore all’università di mitologia, e i suoi test erano veramente impossibili!»'),
     flyer_npc(9, 'volantino-1', minigame=True), flyer_npc(53, 'volantino-2'),
     item(1, 'Superpozione', {'super-potion': 1}), item(16, 'Sacchettino', {'sacchettino': 1}),

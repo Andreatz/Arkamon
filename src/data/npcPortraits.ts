@@ -22,10 +22,12 @@ export function portraitUrl(portrait: string): string {
   return assetUrl(`/ui/npc/${portrait}.webp`)
 }
 
-/**
- * Pupazzetto a figura intera dello stesso NPC (5 dicembre 2026), in `public/ui/npc-figure`, ricavato da
- * `scripts/assets/import-npc-figures.py`. Ogni ritratto ha il suo pupazzetto.
- */
+/** I personaggi del lotto 5 usano un medaglione finché non hanno una figura intera. */
+export function isNpcBust(portrait: string): boolean {
+  return data.busts.includes(portrait)
+}
+
+/** Versione leggera del personaggio per la mappa. */
 export function figureUrl(portrait: string): string {
   return assetUrl(`/ui/npc-figure/${portrait}.webp`)
 }

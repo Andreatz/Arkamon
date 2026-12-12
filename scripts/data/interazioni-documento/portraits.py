@@ -178,7 +178,14 @@ TRAINERS = {
     'Giorgia Falci': 'trainer-giorgia-falci',
 }
 
-# NPC del gioco ancora senza immagine (nomi come in spec.py), per l'elenco consegnato all'utente.
-WITHOUT_IMAGE_OK = {
-    'Passante del Safari', 'Mamma', 'Vecchio alpinista', 'Passante dell’edicola', 'Passante', 'Passante milanese snob', 'Cittadino interessato al volantino',
+# Lotto 5: questi personaggi hanno un ritratto a mezzo busto anche sulla mappa.
+BUSTS = {
+    'Passante del Safari': 'npc-passante-informato', 'Passante dell’edicola': 'npc-passante',
+    'Passante': 'npc-passante', 'Passante milanese snob': 'npc-passante-snob',
+    'Passante preoccupato': 'npc-passante-preoccupato', 'Fan del capopalestra': 'npc-fan-capopalestra',
+    'Ex studente': 'npc-ex-studente', 'Cittadino interessato al volantino': 'npc-cittadino-volantino',
+    'Commessa Bici & Monopattino': 'npc-commessa-bici', 'Mamma': 'npc-mamma',
+    'Vecchio alpinista': 'npc-vecchio-alpinista', 'W4kk0': 'npc-w4kk0',
 }
+NPC.update(BUSTS)
+FILES.update({portrait: portrait + '.png' for portrait in BUSTS.values()})
