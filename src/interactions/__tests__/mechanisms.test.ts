@@ -6,7 +6,7 @@ import { canTeleport, teleportDestinations } from '@/engine/teleport'
 import { resolveItemEffect } from '@/shop/itemEffects'
 import { useInteractionStore } from '../interactionStore'
 import { emptyDuelRewards, emptyInteractionProgress, FREE_DUEL_ID, freeDuelDefinition, freeDuelId, newInteractionDefinition, type InteractionDefinition } from '../types'
-import { recapMessage } from '../runtime'
+import { interactionVisibleOnMap, recapMessage } from '../runtime'
 import { validateCatalog, validateInteraction } from '../schema'
 import type { BattleCheckpoint } from '@/types'
 import { mergeDocumentContent } from '../builtInCatalog'
@@ -120,6 +120,35 @@ describe('meccanismi del documento (1° dicembre 2026)', () => {
     // 7 dicembre 2026: il guadagno ordinario viene dal Database.
     expect(store().giocatore1.monete).toBe(Math.max(0, 300 + (trainer.guadagno ?? 200) - 200))
     expect(store().giocatore1.allenatoriSconfitti.has(trainer.id)).toBe(true)
+  })
+
+  it.each([
+    ['sconfitta', { bicycle: 1 }, []],
+    ['vittoria', {}, []],
+    ['vittoria', { bicycle: 1 }, ['bicicletta']],
+    ['vittoria', { scooter: 1 }, ['monopattino']],
+    ['vittoria', { bicycle: 1, scooter: 1 }, ['bicicletta', 'monopattino']],
+  ] as const)('Foggia, %s con %o mostra solo le missioni dei mezzi rubati', (result, inventario, stolen) => {
+    const interactions = DOCUMENT_CONTENT.interactions.filter((entry) => entry.mapId === 'Foggia')
+    useInteractionStore.setState({ interactions })
+    useGameStore.setState({
+      posizione1: { ...store().posizione1, luogo: 'Foggia' }, posizioniLocali1: { Foggia: 'n41' },
+      scenaCorrente: { scena: 'citta', payload: { luogo: 'Foggia' } },
+      giocatore1: { ...store().giocatore1, inventario },
+    })
+    function checkVisible(vehicles: readonly string[]) {
+      for (const actor of [1, 2] as const) {
+        const visible = interactions.filter((entry) => interactionVisibleOnMap(entry, store().interactionProgress, actor))
+        expect(visible.filter((entry) => entry.nodeId === 'n15').map((entry) => entry.id))
+          .toEqual([...vehicles.map((vehicle) => `doc-foggia-denuncia-${vehicle}`), 'doc-foggia-questura'])
+        expect(visible.map((entry) => entry.id).filter((id) => id.startsWith('doc-foggia-recupero-')))
+          .toEqual(vehicles.map((vehicle) => `doc-foggia-recupero-${vehicle}`))
+      }
+    }
+    checkVisible([])
+    expect(store().eseguiInterazioneConfigurata(1, 'doc-foggia-palestra').ok).toBe(true)
+    expect(finish(result).ok).toBe(true)
+    checkVisible(stolen)
   })
 
   it('dopo una vittoria sul pallino scatta il furto del mezzo, una volta per la partita', () => {
