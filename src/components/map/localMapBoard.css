@@ -496,17 +496,6 @@
   filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.5));
   transition: transform calc(var(--motion-scale, 1) * 160ms) ease, filter calc(var(--motion-scale, 1) * 160ms) ease;
 }
-/* I mezzi busti compaiono in un medaglione alla stessa altezza delle pedine. */
-.local-map-node-figure[data-bust] {
-  box-sizing: border-box;
-  width: auto;
-  aspect-ratio: 0.76;
-  object-fit: cover;
-  object-position: 50% 12%;
-  border-radius: 50% 50% 42% 42% / 38% 38% 30% 30%;
-  border: clamp(1px, 0.09cqw, 3px) solid var(--arka-ui-gold, #dfbb7b);
-  background: radial-gradient(ellipse at center, #27617a, #061628 82%);
-}
 .local-map-node[data-figure='shared'] .local-map-node-figure { transform: translateX(22%); }
 .local-map-node[data-figure='shared-2'] .local-map-node-figure { transform: translateX(62%); }
 /* Basetta da miniatura: copre il punto rosso dipinto come faceva la pietra. */

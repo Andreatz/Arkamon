@@ -33,13 +33,13 @@ manifest.assets = [...assets.values()]
 await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
 await writeRuntimeCatalog({ output, metadata: manifest, runtimeOutput: 'ui-source/provided-png-runtime.generated.json' })
 
-// Il lotto contiene mezzi busti. La versione per la mappa è più leggera di quella del dialogo.
+// Il ritratto del dialogo e la figura intera sulla mappa hanno lo stesso nome in cartelle diverse.
 const files = await fs.readdir(inbox)
 for (const name of files.filter(name => /^npc-.*\.png$/.test(name))) {
-  const image = sharp(path.join(inbox, name)).trim({ threshold: 10 })
   const file = name.replace(/\.png$/, '.webp')
-  for (const [dir, height] of [['npc', 640], ['npc-figure', 360]]) {
-    await image.clone().resize({ height, withoutEnlargement: true }).webp({ quality: 86 }).toFile(path.join('public/ui', dir, file))
+  for (const [dir, source, height] of [['npc', inbox, 640], ['npc-figure', path.join(inbox, 'pupazzetti'), 360]]) {
+    await sharp(path.join(source, name)).trim({ threshold: 10 }).resize({ height, withoutEnlargement: true })
+      .webp({ quality: 86 }).toFile(path.join('public/ui', dir, file))
   }
 }
 

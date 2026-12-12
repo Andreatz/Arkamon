@@ -40,7 +40,7 @@ import { NodePositionEditor } from '@/components/map/NodePositionEditor'
 import { interactionPublicTitle, interactionTrigger, interactionVisibleTo } from '@/interactions/types'
 import { interactionRequirementMessage, isInteractionComplete } from '@/interactions/runtime'
 import { localMapImage } from '@/data/localMapImages'
-import { figureUrl, interactionPortrait, isNpcBust, portraitUrl } from '@/data/npcPortraits'
+import { figureUrl, interactionPortrait, portraitUrl } from '@/data/npcPortraits'
 import { entryNodeFor, localExitDestination, resolveLocalExit, type ExitsOf } from '@/interactions/localExit'
 import { campaignActivityBlock, canManagePlayerTeam } from '@/store/game/commandPolicy'
 import { useLocalMapView, usePanelCollapse } from '@/settings/localMapView'
@@ -227,7 +227,7 @@ export function LocalMapScene({ map: gameMap, activities }: { map: LocalMapDefin
   // ritratto. Prima quella che il giocatore di turno può già incontrare (o ha già incontrato); dal 6 dicembre
   // (richiesta dell'utente: Giovi e Luca del Team Towers non avevano il pupazzetto) anche le altre, con i requisiti
   // ancora da soddisfare: il personaggio c'è, il riquadro dice che cosa manca.
-  const figures: Record<string, { src: string; name: string; portrait: string; bust: boolean }> = {}
+  const figures: Record<string, { src: string; name: string; portrait: string }> = {}
   for (const metOnly of [true, false]) {
     for (const entry of definitions) {
       if (!entry.enabled || entry.mapId !== map.id || figures[entry.nodeId]) continue
@@ -239,7 +239,7 @@ export function LocalMapScene({ map: gameMap, activities }: { map: LocalMapDefin
       if (!portrait) continue
       const met = isInteractionComplete(progress, entry, actor)
         || !interactionRequirementMessage({ giocatore1: player1, giocatore2: player2, interactionProgress: progress }, entry, actor)
-      if (met || !metOnly) figures[entry.nodeId] = { src: figureUrl(portrait), bust: isNpcBust(portrait), portrait: portraitUrl(portrait), name: interactionPublicTitle(entry.title) }
+      if (met || !metOnly) figures[entry.nodeId] = { src: figureUrl(portrait), portrait: portraitUrl(portrait), name: interactionPublicTitle(entry.title) }
     }
   }
   const currentFigure = currentNode ? figures[currentNode.id] : undefined

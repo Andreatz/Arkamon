@@ -1,17 +1,4 @@
 {
- "busts": [
-  "npc-cittadino-volantino",
-  "npc-commessa-bici",
-  "npc-ex-studente",
-  "npc-fan-capopalestra",
-  "npc-mamma",
-  "npc-passante",
-  "npc-passante-informato",
-  "npc-passante-preoccupato",
-  "npc-passante-snob",
-  "npc-vecchio-alpinista",
-  "npc-w4kk0"
- ],
  "interactions": {
   "doc-cagliari-ettore": "trainer-ettore",
   "doc-cagliari-gavino": "npc-programmatore-gavino",

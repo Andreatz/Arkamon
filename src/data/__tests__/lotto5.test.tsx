@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
+import sharp from 'sharp'
 import { describe, expect, it, vi } from 'vitest'
 import { DOCUMENT_CONTENT } from '@/interactions/documentCatalog'
 import { InteractionNoticeDialog } from '@/interactions/InteractionNoticeDialog'
@@ -7,7 +8,7 @@ import { itemIconId, KitIcon } from '@/player-ui/kit'
 import { providedPortraitSource } from '@/player-ui/reference/ProvidedArtwork'
 import { SHOP_ITEM_IDS } from '@/shop/catalog'
 import type { GameState } from '@/store/gameStore'
-import { interactionPortrait, isNpcBust } from '../npcPortraits'
+import { figureUrl, interactionPortrait, portraitUrl } from '../npcPortraits'
 import { placeVignetteUrl } from '../placeVignettes'
 
 const state = vi.hoisted(() => ({ giocatore1: { nome: 'G1' } } as GameState))
@@ -40,9 +41,22 @@ describe('lotto 5', () => {
     }
   })
 
+  it('abbina a ciascun NPC una figura trasparente per la mappa e un ritratto per il dialogo', async () => {
+    const ids = expected('npc-')
+    const assigned = new Set(interactions.map(interactionPortrait))
+    expect(ids.size).toBe(11)
+    expect(new Set(readdirSync(inbox + '/pupazzetti').filter(name => name.endsWith('.png'))))
+      .toEqual(new Set([...ids].map(id => id + '.png')))
+    for (const id of ids) {
+      expect(assigned.has(id), id).toBe(true)
+      expect(portraitUrl(id)).toBe('/ui/npc/' + id + '.webp')
+      expect(figureUrl(id)).toBe('/ui/npc-figure/' + id + '.webp')
+      const figure = await sharp('public' + figureUrl(id)).metadata()
+      expect(figure, id).toMatchObject({ height: 360, hasAlpha: true })
+    }
+  })
+
   it('riconosce i passanti di Milano e le commesse di tutte le filiali', () => {
-    const busts = interactions.map(interactionPortrait).filter(id => id && isNpcBust(id))
-    expect(new Set(busts)).toEqual(expected('npc-'))
     const portraits = Object.fromEntries(interactions.map(entry => [entry.id, interactionPortrait(entry)]))
     expect(portraits['doc-milano-avviso-1']).toBe('npc-passante-preoccupato')
     expect(portraits['doc-milano-dimi-power-scaling']).toBe('npc-fan-capopalestra')
