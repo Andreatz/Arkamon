@@ -487,7 +487,7 @@
   position: absolute;
   left: 50%;
   bottom: 34%;
-  height: max(44px, 4.8cqw);
+  height: var(--pawn-height, max(44px, 4.8cqw));
   width: auto;
   max-width: none;
   transform: translateX(-50%);
@@ -522,11 +522,10 @@
 .local-map-node--current[data-figure] .local-map-node-figure {
   filter: drop-shadow(0 0 max(2px, 0.16cqw) #fff) drop-shadow(0 2px 1px rgb(0 0 0 / 0.5));
 }
-.local-map-node[data-figure]:not(:disabled):is(:hover, :focus-visible) .local-map-node-figure { transform: translateX(-50%) scale(1.06); }
-.local-map-node[data-figure='shared']:not(:disabled):is(:hover, :focus-visible) .local-map-node-figure { transform: translateX(22%) scale(1.06); }
-.local-map-node[data-figure='shared-2']:not(:disabled):is(:hover, :focus-visible) .local-map-node-figure { transform: translateX(62%) scale(1.06); }
+.local-map-board--stage .local-map-node-figure { bottom: calc(50% - var(--pawn-height) * 0.12); }
+.local-map-node[data-figure]:not(:disabled):is(:hover, :focus-visible) .local-map-node-figure { filter: drop-shadow(0 0 5px #fff4c4) brightness(1.1); }
 .local-map-node[data-figure][data-consumed] .local-map-node-figure { filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.5)) saturate(0.55) brightness(0.82); }
-.local-map-node[data-figure] .local-map-node-done { bottom: auto; top: calc(66% - max(56px, 6.4cqw) * 0.9); right: -12%; }
+.local-map-node[data-figure] .local-map-node-done { bottom: auto; top: calc(50% - var(--pawn-height, max(44px, 4.8cqw)) * 0.88); right: -12%; }
 
 /* Regia (11 dicembre 2026): pallini trascinabili e strade visibili mentre si spostano. */
 .local-map-board[data-editing-nodes] .local-map-node { cursor: grab; touch-action: none; }
