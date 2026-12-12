@@ -1,7 +1,7 @@
 import { useGameMotionPreferences } from '@/settings/gamePreferences'
 import { LocalMapAmbience } from './LocalMapAmbience'
 import { HdMapTiles } from './HdMapTiles'
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { motion, useAnimationControls } from 'framer-motion'
 import type { LocalMapDefinition, LocalMapNode, LocalMapPoint } from '@/data/localMaps'
 import { getReachableLocalMapNodes, getLocalTravelPath, getLocalRoadPath, getLocalShortestRoute, getLocalRoutePath, routeEffort } from '@/engine/localMapMovement'
@@ -10,6 +10,7 @@ import { CONSUMED_LABELS, type ConsumedMark } from './consumedPoints'
 import { exitDirection, exitLabelPlacement } from './pointNames'
 import { assetUrl } from '@/utils/assetUrl'
 import { GameArt, gameArtAspect, hasGameArt } from '@/ui-system/GameArt'
+import { smoothLocalRoads } from './localRoadGeometry'
 import './localMapBoard.css'
 import { applyNodePositions } from '@/settings/nodePositions'
 import { LOCAL_NODE_KIND_LABELS, LocalNodeGlyph, type LocalNodeKind } from './localNodeKinds'
@@ -118,6 +119,7 @@ function LocalMapAvatar({
   active,
   sameNode,
   size,
+  pawnHeight,
   stage = false,
   nodeName,
 }: {
@@ -128,6 +130,7 @@ function LocalMapAvatar({
   active: boolean
   sameNode: boolean
   size: BoardSize
+  pawnHeight: number
   stage?: boolean
 }) {
   const controls = useAnimationControls()
@@ -142,8 +145,6 @@ function LocalMapAvatar({
   const animationVersion = useRef(0)
   const queuedJourneys = useRef<Array<{ points: LocalMapPoint[]; size: BoardSize }>>([])
   const avatarSize = Math.max(22, Math.min(56, size.width * 0.045))
-  // Pedina a figura intera: l'altezza segue la mappa, la larghezza le proporzioni del disegno.
-  const pawnHeight = clamp(size.width * 0.05, 60, 180)
   // La sagoma occupa 0,7 dell'altezza; il riquadro si allarga per la posa più larga (il salto), così le due pose
   // hanno la stessa altezza.
   const pawnWidth = pawnHeight * Math.max(0.7, ...(['idle', 'jump'] as const).map(pose => gameArtAspect(`pawn-player-${player.id}-${pose}`) ?? 0))
@@ -258,7 +259,7 @@ function LocalMapAvatar({
  * Only players present in this location are passed by the containing scene.
  */
 export function LocalMapBoard({
-  map,
+  map: sourceMap,
   players,
   activePlayerId,
   remainingActions,
@@ -278,6 +279,11 @@ export function LocalMapBoard({
   figures = {},
   onRepositionNode,
 }: LocalMapBoardProps) {
+  // 10 dicembre 2026: le pitture 8K sono in 16:9 (prima 1619 × 971).
+  const [imageRatio, setImageRatio] = useState(16 / 9)
+  const map = useMemo(() => smoothLocalRoads(sourceMap, imageRatio), [sourceMap, imageRatio])
+  const walkable = useMemo(() => walkableMap && walkableMap !== sourceMap
+    ? smoothLocalRoads(walkableMap, imageRatio) : map, [walkableMap, sourceMap, map, imageRatio])
   const editing = !!onRepositionNode
   // Pallino trascinato dalla regia: posizione provvisoria finché non viene lasciato.
   const [nodeDrag, setNodeDrag] = useState<{ id: string; pointer: number; x: number; y: number } | null>(null)
@@ -287,12 +293,9 @@ export function LocalMapBoard({
     const rectangle = plane.getBoundingClientRect()
     return { x: clamp((clientX - rectangle.left) / rectangle.width * 100, 0, 100), y: clamp((clientY - rectangle.top) / rectangle.height * 100, 0, 100) }
   }
-  const walkable = walkableMap ?? map
   const { reducedMotion: ambienceStill } = useGameMotionPreferences()
   const root = useRef<HTMLDivElement>(null)
   const [bounds, setBounds] = useState<BoardSize>({ width: 0, height: 0 })
-  // 10 dicembre 2026: le pitture 8K sono in 16:9 (prima 1619 × 971).
-  const [imageRatio, setImageRatio] = useState(16 / 9)
   const [previewNode, setPreviewNode] = useState<string | null>(null)
   // Anteprima della strada verso un pallino lontano (29 novembre 2026): puntatore o tocco.
   const [ghostTarget, setGhostTarget] = useState<string | null>(null)
@@ -366,6 +369,8 @@ export function LocalMapBoard({
     }
   }
   const size = { width, height: width / imageRatio }
+  // Stessa scala per tutti i pupazzetti, anche agli estremi dello zoom.
+  const pawnHeight = clamp(width * 0.05, 60, 180)
   const { followX, followY, panLimits } = geometry(width)
   const panAxis = (follow: number, offset: number, limits: readonly [number, number] | null) => limits ? clamp(follow + offset, limits[0], limits[1]) - follow : 0
   const cameraX = followX + panAxis(followX, pan.x, panLimits.x)
@@ -474,7 +479,7 @@ export function LocalMapBoard({
       <div
         className="local-map-plane"
         style={stage
-          ? { width: size.width || '100%', height: size.height || '100%', transform: `translate3d(${Math.round(cameraX)}px, ${Math.round(cameraY)}px, 0)` }
+          ? { '--pawn-height': `${pawnHeight}px`, width: size.width || '100%', height: size.height || '100%', transform: `translate3d(${Math.round(cameraX)}px, ${Math.round(cameraY)}px, 0)` } as CSSProperties
           : { width: size.width || '100%', height: size.height || '100%', '--cam-x': `${cameraShot?.x ?? 50}%`, '--cam-y': `${cameraShot?.y ?? 50}%` } as CSSProperties}
         data-camera-shot={!stage && cameraShot ? (cameraShot.seq % 2 ? 'a' : 'b') : undefined}
         role="group"
@@ -634,6 +639,7 @@ export function LocalMapBoard({
               active={player.id === activePlayerId}
               sameNode={sameNode}
               size={size}
+              pawnHeight={pawnHeight}
               stage={stage}
               nodeName={pointNames[node.id]}
             />
