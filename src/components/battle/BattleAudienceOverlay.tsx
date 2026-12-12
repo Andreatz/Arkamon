@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AudienceQrCode } from '@/audience/AudienceQrCode'
 import type { AudienceRoundRequest, AudienceRound, AudienceTurnStatus } from '@/audience/types'
 import { makeDialogBackgroundInert } from './modalFocus'
@@ -16,6 +16,7 @@ export function BattleAudienceOverlay({ request, round, status, remainingMs, err
   onCloseEarly: () => void | Promise<void>
   onFallback: () => void
 }) {
+  const [showControls, setShowControls] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const firstButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -47,28 +48,47 @@ export function BattleAudienceOverlay({ request, round, status, remainingMs, err
     if (command.disabled) dialog.focus()
     else command.focus()
   }, [status])
+  const time = `${Math.max(0, Math.ceil(remainingMs / 1000))} s`
+  // Sullo schermo condiviso le opzioni private non devono entrare nel DOM.
+  if (request.channel === 'boss') {
+    const failed = status === 'error'
+    return <div ref={root} className="battle-audience-overlay" role="dialog" aria-modal="true" aria-label="Comando dell’ospite" tabIndex={-1}>
+      <section className="battle-guest-wait">
+        {failed ? <p role="status">{error ?? 'Collegamento interrotto.'}</p> :
+          <div role="timer" aria-label="Tempo rimanente">
+            <button type="button" ref={firstButton} className="battle-guest-clock" aria-expanded={showControls}
+              aria-description="Mostra o nascondi i comandi della regia" onClick={() => setShowControls(open => !open)}>
+              {status === 'idle' || status === 'opening' ? '…' : time}
+            </button>
+          </div>}
+        {(failed || showControls) && <footer>
+          {failed && <button ref={firstButton} className="arka-button" onClick={() => { setShowControls(false); onRetry() }}>Riprova collegamento</button>}
+          <button className="arka-button-secondary" onClick={onFallback}>Regia: usa la scelta automatica</button>
+        </footer>}
+      </section>
+    </div>
+  }
   const counts = round?.turnKey === request.turnKey ? round.counts : [0, 0, 0]
   const total = counts.reduce((sum, value) => sum + value, 0)
-  const guest = request.channel === 'boss'
-  return <div ref={root} className="battle-audience-overlay" role="dialog" aria-modal="true" aria-label={guest ? 'Comando dell’ospite' : 'Votazione del pubblico'} tabIndex={-1}>
+  return <div ref={root} className="battle-audience-overlay" role="dialog" aria-modal="true" aria-label="Votazione del pubblico" tabIndex={-1}>
     <section className="battle-audience-card">
-      <header><div><p className="battle-audience-channel">{guest ? 'Ospite · collegamento privato' : 'Pubblico NPC'}</p>
-        <h2>{guest ? 'L’ospite sceglie la mossa' : 'Il pubblico sceglie la mossa'}</h2><p>{request.pokemon.name} · livello {request.pokemon.level} · {request.trainer.name}</p></div>
+      <header><div><p className="battle-audience-channel">Pubblico NPC</p>
+        <h2>Il pubblico sceglie la mossa</h2><p>{request.pokemon.name} · livello {request.pokemon.level} · {request.trainer.name}</p></div>
         <strong className="battle-audience-timer" role="timer" aria-label="Tempo di votazione">
-          {status === 'opening' || status === 'closing' ? '…' : status === 'error' ? '!' : `${Math.max(0, Math.ceil(remainingMs / 1000))} s`}
+          {status === 'opening' || status === 'closing' ? '…' : status === 'error' ? '!' : time}
         </strong></header>
       <div className="battle-audience-content"><div className="battle-audience-options">
         {request.options.map((option) => <div key={option.index} className="battle-audience-option">
           <div><strong>{option.name}</strong><span>{option.type} · {option.description}</span></div>
-          {!guest && <b>{counts[option.index]} {counts[option.index] === 1 ? 'voto' : 'voti'}</b>}
+          <b>{counts[option.index]} {counts[option.index] === 1 ? 'voto' : 'voti'}</b>
         </div>)}
         <p role="status">{status === 'error' ? error ?? 'Collegamento interrotto. Riprova oppure continua senza votazione.'
-          : status === 'opening' ? guest ? 'Collegamento all’ospite…' : 'Apertura della votazione…' : status === 'closing' ? 'Chiusura della votazione…' : guest ? 'In attesa del comando privato dell’ospite.' : `${total} ${total === 1 ? 'voto ricevuto' : 'voti ricevuti'}`}</p>
-        <p className="battle-audience-rules">{guest ? 'Solo l’ospite invitato può scegliere. L’attesa non applica una mossa automatica; la regia decide come proseguire.' : 'Un voto per turno, modificabile fino alla chiusura. In parità si sorteggia fra le mosse più votate; senza voti sceglie il rivale.'}</p>
-      </div>{!guest && joinUrl && <aside><AudienceQrCode url={joinUrl} label="Inquadra per votare dal telefono" /></aside>}</div>
+          : status === 'opening' ? 'Apertura della votazione…' : status === 'closing' ? 'Chiusura della votazione…' : `${total} ${total === 1 ? 'voto ricevuto' : 'voti ricevuti'}`}</p>
+        <p className="battle-audience-rules">Un voto per turno, modificabile fino alla chiusura. In parità si sorteggia fra le mosse più votate; senza voti sceglie il rivale.</p>
+      </div>{joinUrl && <aside><AudienceQrCode url={joinUrl} label="Inquadra per votare dal telefono" /></aside>}</div>
       <footer>{status === 'error' ? <button ref={firstButton} className="arka-button" onClick={onRetry}>Riprova collegamento</button>
-        : !guest && <button ref={firstButton} className="arka-button" disabled={status !== 'open'} onClick={() => void onCloseEarly()}>{status === 'closing' ? 'Chiusura in corso…' : 'Chiudi votazione'}</button>}
-        <button className="arka-button-secondary" onClick={onFallback}>{guest ? 'Regia: usa la scelta automatica' : 'Continua senza votazione'}</button></footer>
+        : <button ref={firstButton} className="arka-button" disabled={status !== 'open'} onClick={() => void onCloseEarly()}>{status === 'closing' ? 'Chiusura in corso…' : 'Chiudi votazione'}</button>}
+        <button className="arka-button-secondary" onClick={onFallback}>Continua senza votazione</button></footer>
     </section>
   </div>
 }
