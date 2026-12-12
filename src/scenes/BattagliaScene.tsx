@@ -295,6 +295,9 @@ export function BattagliaScene() {
   const [bagOpen, setBagOpen] = useState(false)
   const assetReadiness = useBattleAssetReadiness([pkmnA?.specieId ?? 1, pkmnB?.specieId ?? 13], [...squadraA, ...squadraB].map(pokemon => pokemon.specieId))
   const battleLayout = useResolvedBattleLayout(bagOpen ? 'bag' : diceRoll ? 'dice' : previewView)
+  // Spazio simmetrico disponibile intorno al centro del riquadro, anche nei layout personalizzati.
+  const { x, w } = battleLayout.infoBox
+  const messageLimit = Math.max(100, 100 + 200 * Math.min(x - 2, 98 - x - w) / w)
   // Cinepresa del mondo di battaglia: l'HUD resta fuori e non viene mai mosso.
   const battleFocusPoints = useMemo(() => {
     const player = getBattleSideCenter(battleLayout, 'A')
@@ -546,7 +549,7 @@ export function BattagliaScene() {
     if (!mostraMoseB || !audienceEnabled || !audienceSession || !battaglia || !pkmnA || !pkmnB
       || audienceChoice || terminata || coinOpen || statusRoll || azioneInCorso || actionInProgressRef.current) return
     const request = makeAudienceRoundRequest(battaglia, pkmnB, pkmnA,
-      audienceBattleId.current, opponentTurnNumber.current, audienceDuration)
+      audienceBattleId.current, opponentTurnNumber.current, audienceDuration, moveUses.current)
     if (request) {
       setAudienceChoice({ sessionId: audienceSession.sessionId, request, pokemon: pkmnB, messages: messaggiTurnoBRef.current })
       setMostraMoseB(false)
@@ -1641,7 +1644,7 @@ export function BattagliaScene() {
 
     if (audienceEnabled && audienceSession && battaglia && audienceChannelForBattle(battaglia)) {
       const request = makeAudienceRoundRequest(battaglia, bEffettivo, pkmnA,
-        audienceBattleId.current, opponentTurnNumber.current, audienceDuration)
+        audienceBattleId.current, opponentTurnNumber.current, audienceDuration, moveUses.current)
       if (request) {
         setMostraMoseB(false)
         setAudienceChoice({ sessionId: audienceSession.sessionId, request, pokemon: bEffettivo, messages: statoRes.messaggi })
@@ -2069,6 +2072,7 @@ export function BattagliaScene() {
             messaggi={infoBoxMessaggi}
             showOpponentButton={!!attesaAvversario && !terminata}
             onOpponentTurn={confermaTurnoAvversario}
+            maxWidth={`${messageLimit}%`}
             forcePanel={layoutEditing}
             hint={azioneInCorso ? null : moveHint}
           />

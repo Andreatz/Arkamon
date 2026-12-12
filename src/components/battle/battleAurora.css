@@ -129,8 +129,6 @@
 [data-battle-layout-root][data-reference-ui="aurora"] .battle-move-button[data-battle-framed] { padding-top: 15%; filter: none; }
 [data-battle-layout-root][data-reference-ui="aurora"] .battle-move-button[data-battle-framed]:not(:disabled):is(:hover, :focus-visible) { filter: brightness(1.06); }
 
-/* Riquadro dei messaggi: il testo resta dentro gli ornamenti degli angoli. */
-[data-battle-layout-root][data-reference-ui="aurora"] [data-battle-framed] > .battle-message-lines { left: 11%; top: 21%; }
 
 /* Mossa Suprema dipinta: niente più gradiente disegnato dal codice. */
 [data-battle-layout-root][data-reference-ui="aurora"] .battle-supreme-button[data-battle-framed] {

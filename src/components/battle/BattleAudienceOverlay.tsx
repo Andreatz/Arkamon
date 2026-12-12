@@ -79,7 +79,7 @@ export function BattleAudienceOverlay({ request, round, status, remainingMs, err
         </strong></header>
       <div className="battle-audience-content"><div className="battle-audience-options">
         {request.options.map((option) => <div key={option.index} className="battle-audience-option">
-          <div><strong>{option.name}</strong><span>{option.type} · {option.description}</span></div>
+          <div><strong>{option.name}</strong><span>{option.type} · {option.description}{option.uses && ` · Usi rimasti ${option.uses.remaining}/${option.uses.max}`}</span></div>
           <b>{counts[option.index]} {counts[option.index] === 1 ? 'voto' : 'voti'}</b>
         </div>)}
         <p role="status">{status === 'error' ? error ?? 'Collegamento interrotto. Riprova oppure continua senza votazione.'

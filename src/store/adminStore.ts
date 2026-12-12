@@ -233,7 +233,8 @@ export const useAdminStore = create<AdminState>()(
       toggleEnabled: () =>
         set((state) => ({
           enabled: !state.enabled,
-          panelOpen: state.enabled ? false : state.panelOpen,
+          panelOpen: !state.enabled,
+          layoutEditing: false,
         })),
 
       setPanelOpen: (panelOpen) => set({ panelOpen }),

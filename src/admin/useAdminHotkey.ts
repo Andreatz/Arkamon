@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useNodePositionStore } from '@/settings/nodePositionStore'
 import { useAdminStore } from '@store/adminStore'
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -16,6 +17,8 @@ function isEditableTarget(target: EventTarget | null): boolean {
 export function useAdminHotkey(): void {
   const enabled = useAdminStore((state) => state.enabled)
   const panelOpen = useAdminStore((state) => state.panelOpen)
+  // In sviluppo i comandi sono già visibili all'avvio, prima della prima apertura.
+  const initialDevPanel = useRef(import.meta.env.DEV && enabled && !panelOpen)
   const layoutEditing = useAdminStore((state) => state.layoutEditing)
   const layoutUndoCount = useAdminStore((state) => state.layoutUndoStack.length)
   const toggleEnabled = useAdminStore((state) => state.toggleEnabled)
@@ -23,6 +26,7 @@ export function useAdminHotkey(): void {
   const undoLayoutChange = useAdminStore((state) => state.undoLayoutChange)
 
   useEffect(() => {
+    if (panelOpen) initialDevPanel.current = false
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase()
       const primaryModifier = event.ctrlKey || event.metaKey
@@ -30,13 +34,14 @@ export function useAdminHotkey(): void {
       if (primaryModifier && event.shiftKey && key === 'a') {
         event.preventDefault()
 
-        if (!enabled) {
-          toggleEnabled()
+        if (event.repeat) return
+        if (initialDevPanel.current) {
+          initialDevPanel.current = false
           setPanelOpen(true)
-          return
+        } else {
+          if (enabled) useNodePositionStore.getState().setEditing(false)
+          toggleEnabled()
         }
-
-        setPanelOpen(!panelOpen)
         return
       }
 

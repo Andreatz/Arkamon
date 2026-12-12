@@ -110,3 +110,10 @@ describe('accesso del computer della regia', () => {
     await expect(getAudienceHost(session)).rejects.toMatchObject({ status: 410, code: 'SESSION_EXPIRED' })
   })
 })
+
+it('conserva i contatori e rifiuta una scelta automatica esaurita', () => {
+  const options = request.options.map(o => o.index === 2 ? { ...o, uses: { remaining: 0, max: 3 } } : o)
+  expect(validateAudienceRoundRequest({ ...request, options }).options).toEqual(options)
+  expect(parseAudienceHostSnapshot({ ...snapshot, round: { ...round, options } }, serviceUrl).round?.options).toEqual(options)
+  expect(() => validateAudienceRoundRequest({ ...request, options, fallbackIndex: 2 })).toThrow()
+})

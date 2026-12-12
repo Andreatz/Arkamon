@@ -1,5 +1,5 @@
 import { getAllenatore, getMossa, getPokemon } from '@/data'
-import { èMossaCura, èMossaSoloStato, getMossaAlLivello, scegliMossaIA } from '@/engine/battleEngine'
+import { èMossaCura, èMossaSoloStato, getMossaAlLivello, mosseEsaurite, scegliMossaIA, usiMossa } from '@/engine/battleEngine'
 import type { BattleCheckpoint, PokemonIstanza, StatoBattaglia } from '@/types'
 import type { AudienceChannel, AudienceRoundRequest, AudienceRound } from '@/audience/types'
 
@@ -16,7 +16,7 @@ export function audienceChannelForBattle(battle: StatoBattaglia | null): Audienc
 
 export function makeAudienceRoundRequest(
   battle: StatoBattaglia, pokemon: PokemonIstanza, target: PokemonIstanza,
-  battleId: string, opponentTurn: number, durationSeconds: number,
+  battleId: string, opponentTurn: number, durationSeconds: number, uses = battle.usiMosse,
 ): AudienceRoundRequest | null {
   const channel = audienceChannelForBattle(battle)
   const species = getPokemon(pokemon.specieId)
@@ -28,17 +28,19 @@ export function makeAudienceRoundRequest(
     const description = èMossaCura(move) ? (move.effetto === 'CURA_VELENO' ? `Cura il veleno e 1/${move.valoreEffetto ?? 6} degli HP` : `Cura ${move.valoreEffetto ?? 0}${move.effetto === 'CURA_PCT' ? '% degli HP' : ' HP'}`)
       : èMossaSoloStato(move) ? 'Applica uno status senza danni diretti'
       : `${dadi}d6${incremento ? ` + ${incremento}` : ''}`
-    return [{ index: index as 0 | 1 | 2, moveId, name: move.nome, type: move.tipo, description }]
+    return [{ index: index as 0 | 1 | 2, moveId, name: move.nome, type: move.tipo, description,
+      ...(move.usiMassimi ? { uses: { remaining: Math.max(0, move.usiMassimi - usiMossa(uses, pokemon.istanzaId, moveId)), max: move.usiMassimi } } : {}) }]
   })
-  if (!options.length) return null
-  const fallback = scegliMossaIA(pokemon, target)
+  const available = options.filter(option => option.uses?.remaining !== 0)
+  if (!available.length) return null
+  const fallback = scegliMossaIA(pokemon, target, Math.random, mosseEsaurite(pokemon, uses))
   return {
     turnKey: `${battleId}:B:${opponentTurn}:${pokemon.istanzaId}`,
     channel, durationSeconds: channel === 'boss' ? 120 : durationSeconds,
     trainer: { name: battle.leagueOpponent?.nome ?? getAllenatore(battle.allenatoreId ?? 0)?.nome ?? (battle.tipo === 'PVP' ? 'Rivale PvP' : 'Allenatore rivale'),
       kind: battle.leagueOpponent?.tipo ?? (battle.tipo === 'PVP' ? 'PVP' : channel === 'boss' ? 'Capopalestra' : 'NPC') },
     pokemon: { instanceId: pokemon.istanzaId, speciesId: pokemon.specieId, name: pokemon.nome, level: pokemon.livello },
-    options, fallbackIndex: options.some((option) => option.index === fallback) ? fallback : options[0].index,
+    options, fallbackIndex: available.some((option) => option.index === fallback) ? fallback : available[0].index,
   }
 }
 
@@ -54,5 +56,5 @@ export function validAudienceWinner(
     || round.winnerIndex === null || ![0, 1, 2].includes(round.winnerIndex)) return null
   const option = pending.request.options.find((item) => item.index === round.winnerIndex)
   const announced = round.options.find((item) => item.index === round.winnerIndex)
-  return option && announced?.moveId === option.moveId && getPokemon(pokemon.specieId)?.mosse[option.index] === option.moveId ? option.index : null
+  return option && option.uses?.remaining !== 0 && announced?.uses?.remaining !== 0 && announced?.moveId === option.moveId && getPokemon(pokemon.specieId)?.mosse[option.index] === option.moveId ? option.index : null
 }

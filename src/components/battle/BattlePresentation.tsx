@@ -1,5 +1,5 @@
 import { useHealPulse } from '@/motion/ui/useHealPulse'
-import { forwardRef, useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
+import { forwardRef, useState, useEffect, useRef, useCallback, type CSSProperties, type ReactNode } from 'react'
 import '@/ui-system/primitives.css'
 import { motion } from 'framer-motion'
 import { useAdminStore } from '@/store/adminStore'
@@ -136,6 +136,7 @@ export function InfoBox({
   showOpponentButton,
   onOpponentTurn,
   forcePanel = false,
+  maxWidth,
   hint = null,
 }: {
   messaggi: string[]
@@ -145,6 +146,7 @@ export function InfoBox({
   onOpponentTurn: () => void
   /** Riquadro grande anche per i messaggi comuni (editor del layout). */
   forcePanel?: boolean
+  maxWidth?: string
 }) {
   const righe = messaggi.slice(-3)
   const frameSrc = assetUrl(AURORA_FRAMES.info)
@@ -182,21 +184,20 @@ export function InfoBox({
     <div
       role="status" aria-live="polite"
       data-battle-message="panel"
-      className="arka-battle-font relative h-full w-full text-slate-950 drop-shadow-2xl"
+      className="battle-message-panel arka-battle-font relative text-slate-950 drop-shadow-2xl"
       data-ui-skin-slot="frame"
       data-ui-asset-surface=""
       data-battle-framed={painted || undefined}
       style={{
+        '--message-limit': maxWidth,
         backgroundImage: frameBackground(painted, frameSrc),
         backgroundSize: '100% 100%',
         backgroundRepeat: 'no-repeat',
-      }}
+      } as CSSProperties}
     >
       <BattleFrame kind="message" />
       <div
-        className={`battle-message-lines absolute left-[8%] top-[16%] space-y-1 text-white [text-shadow:-1px_-1px_0_#111,1px_-1px_0_#111,-1px_1px_0_#111,1px_1px_0_#111,0_3px_3px_rgba(0,0,0,0.55)] ${
-          showOpponentButton ? 'right-[28%]' : 'right-[8%]'
-        }`}
+        className="battle-message-lines space-y-1 text-white [text-shadow:-1px_-1px_0_#111,1px_-1px_0_#111,-1px_1px_0_#111,1px_1px_0_#111,0_3px_3px_rgba(0,0,0,0.55)]"
       >
         {righe.map((msg, idx) => (
           <p
@@ -213,7 +214,7 @@ export function InfoBox({
         <GameButton
           tone="primary"
           aria-label="AVVERSARIO"
-          className="battle-opponent-command absolute bottom-[13%] right-[6%] min-h-12 w-auto min-w-[22%] whitespace-nowrap px-4 py-3 text-[clamp(14px,1.2vw,22px)]"
+          className="battle-opponent-command shrink-0 min-h-12 w-auto whitespace-nowrap px-4 py-3 text-[clamp(14px,1.2vw,22px)]"
           onClick={onOpponentTurn}
         >
           AVVERSARIO

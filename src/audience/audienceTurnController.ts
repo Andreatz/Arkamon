@@ -17,7 +17,8 @@ export function audienceRoundMatchesRequest(round: AudienceRound, request: Audie
     && round.pokemon.speciesId === request.pokemon.speciesId && round.pokemon.level === request.pokemon.level
     && round.trainer.kind === request.trainer.kind && round.trainer.name === request.trainer.name
     && round.options.length === request.options.length && request.options.every((option) => round.options.some((actual) => actual.index === option.index
-      && actual.moveId === option.moveId && actual.name === option.name && actual.type === option.type && actual.description === option.description))
+      && actual.moveId === option.moveId && actual.name === option.name && actual.type === option.type && actual.description === option.description
+      && actual.uses?.remaining === option.uses?.remaining && actual.uses?.max === option.uses?.max))
 }
 
 export interface AudienceTurnDependencies {
