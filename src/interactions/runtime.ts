@@ -49,6 +49,12 @@ export function isInteractionComplete(progress: InteractionProgress, definition:
   return (definition.scope === 'shared' || isSharedInteraction(definition.id))
     && progress[playerId === 1 ? 'completed2' : 'completed1'].includes(definition.id)
 }
+/** La medaglia da sola non implica che sia stato rubato un mezzo. */
+export function interactionVisibleOnMap(definition: InteractionDefinition, progress: InteractionProgress, playerId: 1 | 2): boolean {
+  if (!interactionVisibleTo(definition, playerId)) return false
+  const theft = /^doc-foggia-(?:denuncia|recupero)-(bicicletta|monopattino)$/.exec(definition.id)
+  return !theft || isInteractionComplete(progress, { id: `doc-foggia-furto-${theft[1]}`, scope: 'shared' }, playerId)
+}
 /** L'altro giocatore si trova sullo stesso pallino della mappa locale (sfide 1 contro 1, Mercato Nero). */
 export function otherPlayerOnPoint(state: Partial<Pick<InteractionRuntimeState, 'posizione1' | 'posizione2' | 'posizioniLocali1' | 'posizioniLocali2'>>, playerId: 1 | 2, mapId: string, nodeId: string): boolean {
   const otherId = playerId === 1 ? 2 : 1

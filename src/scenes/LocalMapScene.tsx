@@ -37,8 +37,8 @@ import { CONSUMED_LABELS, consumedPoints } from '@/components/map/consumedPoints
 import { mapPointOverrides, usePointNameStore } from '@/interactions/pointNameStore'
 import { applyNodePositions, useNodePositionStore } from '@/settings/nodePositionStore'
 import { NodePositionEditor } from '@/components/map/NodePositionEditor'
-import { interactionPublicTitle, interactionTrigger, interactionVisibleTo } from '@/interactions/types'
-import { interactionRequirementMessage, isInteractionComplete } from '@/interactions/runtime'
+import { interactionPublicTitle, interactionTrigger } from '@/interactions/types'
+import { interactionRequirementMessage, interactionVisibleOnMap, isInteractionComplete } from '@/interactions/runtime'
 import { localMapImage } from '@/data/localMapImages'
 import { figureUrl, interactionPortrait, portraitUrl } from '@/data/npcPortraits'
 import { entryNodeFor, localExitDestination, resolveLocalExit, type ExitsOf } from '@/interactions/localExit'
@@ -128,10 +128,9 @@ export function LocalMapScene({ map: gameMap, activities }: { map: LocalMapDefin
   const player2 = useGameStore((s) => s.giocatore2)
   const battle = useGameStore((s) => s.battaglia)
   const allDefinitions = useInteractionStore((s) => s.interactions)
-  // 5 dicembre 2026: le interazioni riservate all'altro giocatore (passante snob di Milano) non compaiono.
-  const definitions = useMemo(() => allDefinitions.filter((entry) => interactionVisibleTo(entry, actor)), [allDefinitions, actor])
   const roadBlocks = useInteractionStore((s) => s.roadBlocks)
   const progress = useGameStore((s) => s.interactionProgress)
+  const definitions = useMemo(() => allDefinitions.filter((entry) => interactionVisibleOnMap(entry, progress, actor)), [allDefinitions, progress, actor])
   const league = useGameStore((s) => s.league)
   const initialize = useGameStore((s) => s.inizializzaPosizioneLocale)
   const move = useGameStore((s) => s.muoviAvatarMappaLocale)

@@ -1,5 +1,6 @@
 import { defineConfig, type ConfigEnv, type UserConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { compactMapsPlugin } from './scripts/pack-local-maps'
 import path from 'path'
 import mediaRelease from './src/data/media-release.json'
 // @ts-expect-error The packaging utility also runs as a standalone Node ES module.
@@ -16,7 +17,7 @@ export function createGameConfig({ command, mode }: ConfigEnv): UserConfig {
   const bounded = command === 'build'
   const mediaRevision = bounded ? assertPinnedMediaRevision(process.env.VITE_MEDIA_REVISION ?? mediaRelease.revision, mediaRelease) : ''
   return {
-  plugins: [react(), nativeRuntimeManifestPlugin(__dirname), ...(bounded ? [webAssetsPlugin(__dirname, mediaRevision, mode === 'desktop'
+  plugins: [react(), compactMapsPlugin(), nativeRuntimeManifestPlugin(__dirname), ...(bounded ? [webAssetsPlugin(__dirname, mediaRevision, mode === 'desktop'
     ? (output: string) => separateDesktopResources({ output, resources: path.resolve(__dirname, 'dist-desktop-resources'), alreadySeparated: true }) : undefined,
     mode === 'desktop' ? path.resolve(__dirname, 'dist-desktop-resources') : undefined,
     // Il tetto di 900 MiB vale per GitHub Pages; l'installer Windows porta le risorse locali senza quel limite.

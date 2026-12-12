@@ -3,8 +3,8 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { getShopItem } from '@/shop/catalog'
 import { useGameStore } from '@/store/gameStore'
 import { useInteractionStore } from './interactionStore'
-import { interactionRequirementMessage, isInteractionComplete, isReadOnlyDialogue } from './runtime'
-import { interactionPublicTitle, interactionTrigger, interactionVisibleTo, type InteractionDefinition } from './types'
+import { interactionRequirementMessage, interactionVisibleOnMap, isInteractionComplete, isReadOnlyDialogue } from './runtime'
+import { interactionPublicTitle, interactionTrigger, type InteractionDefinition } from './types'
 import { placeLabel } from '@/utils/placeLabel'
 import { assetUrl } from '@/utils/assetUrl'
 import { openPlayerUi } from '@/player-ui/navigation'
@@ -83,7 +83,7 @@ export function InteractionPopup({ open, onClose, mapId, nodeId, placeName, inpu
     return () => { element.removeEventListener('keydown', keyboard); release(); before?.focus() }
   }, [open, onClose])
 
-  const onPoint = definitions.filter((entry) => entry.mapId === mapId && entry.nodeId === nodeId && entry.enabled && interactionVisibleTo(entry, playerId))
+  const onPoint = definitions.filter((entry) => entry.mapId === mapId && entry.nodeId === nodeId && entry.enabled && interactionVisibleOnMap(entry, progress, playerId))
   // Gli eventi all'arrivo partono da soli: qui restano solo le attività da avviare col comando.
   const available = onPoint.filter((entry) => interactionTrigger(entry) === 'interact')
   const entry: InteractionDefinition | undefined = available[Math.min(index, available.length - 1)]

@@ -27,7 +27,56 @@ function points(values: string[]): LocalMapPoint[] {
   return out
 }
 
-export function decodeLocalMap(compact: CompactLocalMap): LocalMapDefinition {
+type PackedLocalMap = Omit<CompactLocalMap, 'nodes' | 'roads'> & { packed: string }
+
+// Formato della build (scripts/pack-local-maps.ts). Interi a 7 bit per byte,
+// etichetta e indicatore nello stesso intero, delta con il segno nel bit basso.
+function unpackMap({ id, image, startNode, packed }: PackedLocalMap): LocalMapDefinition {
+  const bytes = atob(packed)
+  let offset = 0
+  function read(): number {
+    let value = 0, shift = 0
+    while (offset < bytes.length) {
+      const byte = bytes.charCodeAt(offset++)
+      value |= (byte & 127) << shift
+      if (byte < 128) return value
+      shift += 7
+    }
+    throw new Error(`Incomplete map: ${id}`)
+  }
+  const delta = () => {
+    const value = read()
+    return (value >>> 1) ^ -(value & 1)
+  }
+  const positions = new Map<number, [number, number]>()
+  const nodes: LocalMapNode[] = []
+  const roads: LocalMapRoad[] = []
+  for (let count = read(); count > 0; count--) {
+    const key = read(), x = read(), y = read(), label = read()
+    positions.set(key, [x, y])
+    const node: LocalMapNode = { id: `n${key}`, x: x / 1000, y: y / 1000, label: `Punto ${(label >>> 1) || key}` }
+    if (label & 1) node.drawMarker = true
+    nodes.push(node)
+  }
+  while (offset < bytes.length) {
+    const from = read(), to = read(), count = read()
+    let [x, y] = positions.get(from)!
+    const road: LocalMapRoad = { from: `n${from}`, to: `n${to}` }
+    if (count) {
+      road.points = []
+      for (let i = 0; i < count; i++) {
+        x += delta()
+        y += delta()
+        road.points.push({ x: x / 1000, y: y / 1000 })
+      }
+    }
+    roads.push(road)
+  }
+  return { id, image, nodes, roads, startNode }
+}
+
+export function decodeLocalMap(compact: CompactLocalMap | PackedLocalMap): LocalMapDefinition {
+  if ('packed' in compact) return unpackMap(compact)
   const nodes: LocalMapNode[] = compact.nodes.split('|').map((entry) => {
     const [id, x, y, number, marker] = entry.split(',')
     const node: LocalMapNode = { id: `n${id}`, x: coordinate(x), y: coordinate(y), label: `Punto ${number || id}` }

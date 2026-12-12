@@ -37,7 +37,12 @@ async function ownerReady(page: Page) {
 }
 async function admin(page: Page) {
   const panel = page.getByRole('region', { name: 'Modalità Admin', exact: true })
-  if (!await panel.isVisible()) await page.getByRole('button', { name: 'Partita', exact: true }).press('Control+Shift+a')
+  if (!await panel.isVisible()) {
+    // Chiudi lascia attiva la modalità Admin. Una seconda scorciatoia la disattiverebbe.
+    const toggle = page.getByRole('button', { name: 'Admin', exact: true })
+    if (!await toggle.isVisible()) await page.keyboard.press('Control+Shift+A')
+    else if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click()
+  }
   await expect(panel).toBeVisible()
   await panel.getByRole('navigation', { name: 'Sezioni Admin' }).getByRole('button', { name: 'Regia', exact: true }).click()
   await expect(panel.getByRole('region', { name: 'Regia e preparazione della sessione', exact: true })).toBeVisible()
