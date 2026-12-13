@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { getPokemon, getMossa } from '@/data'
-import { useGamePreferences } from '@/settings/gamePreferences'
+import { getArkamonAnimationAsset } from '@/components/arkamon/arkamonAnimationManifest'
+import { useGameMotionPreferences, useGamePreferences } from '@/settings/gamePreferences'
 import { getPreparedImageStats, setPreparedImageBudget } from '@/utils/prepareImageAsset'
 import { nativeSpritePageCache } from '@/utils/spritePageCache'
 import { prepareMoveVfxPlayback, preloadMoveVfxForPokemon } from '@/components/vfx/preloadVfxAssets'
@@ -13,6 +14,21 @@ export function getBattleReadinessPlan(active: readonly number[], reserves: read
 /** Active combatants first; reserves warm at idle, one species at a time, without blocking a turn. */
 export function useBattleAssetReadiness(active: readonly number[], reserves: readonly number[]) {
   const memory = useGamePreferences(state => state.graphicsMemory)
+  const { reducedMotion } = useGameMotionPreferences()
+  const opponent = active[1]
+  useLayoutEffect(() => {
+    if (!opponent || reducedMotion || memory === 'low' || typeof VideoDecoder === 'undefined') return
+    const request = new AbortController()
+    // Warm the active opponent only. No turn ever awaits these downloads.
+    void import('../arkamon/nativeDetail').then(async ({ prepareDetail }) => {
+      for (const action of ['idle', 'attack', 'hit', 'ko', 'victory'] as const) {
+        if (request.signal.aborted) return
+        const asset = getArkamonAnimationAsset(opponent, 'front', action)
+        if (asset) await prepareDetail(asset.src, asset.frameCount, request.signal)
+      }
+    }).catch(() => { /* Keep normal page playback if enhanced media is unavailable. */ })
+    return () => request.abort()
+  }, [opponent, reducedMotion, memory])
   const identity = active.join(':')
   const reserveIdentity = reserves.join(':')
   const [ready, setReady] = useState(false)

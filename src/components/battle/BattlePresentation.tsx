@@ -440,7 +440,7 @@ export function PokemonBattleSlot({
       animate={{
         x: 0,
         opacity: isKO && !hasDedicatedKO ? 0.45 : 1,
-        filter: isKO && !hasDedicatedKO ? 'grayscale(100%)' : 'grayscale(0%)',
+        filter: isKO && !hasDedicatedKO ? 'grayscale(100%)' : 'none',
       }}
       exit={reducedMotion ? { opacity: 0 } : { y: 180, opacity: 0, rotate: isPlayer ? -15 : 15, filter: 'grayscale(100%)' }}
       transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 110 * speed, damping: 16 }}
@@ -450,7 +450,7 @@ export function PokemonBattleSlot({
           x: horizontalMotion,
           filter: flashing && !reducedMotion && !usesDedicatedSprites
             ? ['brightness(1)', 'brightness(2.5) saturate(0.35)', 'brightness(1)']
-            : 'brightness(1)',
+            : 'none',
         }}
         transition={{ duration: reducedMotion ? 0 : innerDuration, ease: 'easeOut' }}
         className="relative flex h-full w-full items-center justify-center drop-shadow-2xl"
