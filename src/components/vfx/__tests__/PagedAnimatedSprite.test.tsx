@@ -6,6 +6,7 @@ import type { SpritePagePixels } from '@/utils/spritePageCache'
 import type { AnimatedSpriteProps } from '../AnimatedSprite'
 
 const runtime = vi.hoisted(() => ({
+  hd: false, decoded: 0, available: new Set<number>(), requests: [] as number[], repaint: () => {},
   slots: [] as unknown[], cursor: 0, effects: [] as { callback: () => void | (() => void); dependencies?: unknown[] }[],
   now: 0, raf: new Map<number, FrameRequestCallback>(), nextRaf: 0, speed: 1, reduced: false,
   resources: new Map<string, SpritePagePixels>(), pending: new Map<string, { ready: Promise<SpritePagePixels>; resolve: (pixels: SpritePagePixels) => void; reject: (error: Error) => void }>(),
@@ -18,7 +19,20 @@ vi.mock('react', async importOriginal => ({
   useLayoutEffect: (callback: () => void | (() => void), dependencies?: unknown[]) => runtime.effects.push({ callback, dependencies }),
   useId: () => 'paged-test',
 }))
-vi.mock('@/settings/gamePreferences', () => ({ useGamePreferences: () => 'low', useGameMotionPreferences: () => ({ speed: runtime.speed, reducedMotion: runtime.reduced }) }))
+vi.mock('@/settings/gamePreferences', () => ({ useGamePreferences: () => runtime.hd ? 'full' : 'low', useGameMotionPreferences: () => ({ speed: runtime.speed, reducedMotion: runtime.reduced }) }))
+vi.mock('../../arkamon/nativeDetail', () => ({
+  openDetail: async (_: string, _count: number, _loop: boolean, _signal: AbortSignal, repaint: () => void) => {
+    runtime.repaint = repaint
+    return {
+      rect: [0, 0, 200, 200], size: () => [400, 400], failed: false, get progress() { return runtime.decoded },
+      frame: (index: number) => {
+        runtime.requests.push(index)
+        return runtime.available.has(index) ? { index } : undefined
+      },
+      paint: vi.fn(),
+    }
+  },
+}))
 vi.mock('@/utils/spritePageCache', () => ({
   getNativeSpriteBudget: () => 32 * 1024 * 1024,
   nativeSpritePageCache: {
@@ -40,9 +54,9 @@ const props = { src: '/original-13.webp', pages, frameWidth: 576, frameHeight: 5
   fps: 24, width: 576, height: 576, preserveFrameWhileLoading: true }
 const frameMs = 1000 / 24
 const context = { clearRect: vi.fn(), drawImage: vi.fn() }
-const canvas = { dataset: {} as Record<string, string>, parentElement: { dataset: {} as Record<string, string> }, getContext: () => context }
+const canvas = { style: {}, dataset: {} as Record<string, string>, parentElement: { clientWidth: 1152, getBoundingClientRect: () => ({ width: 1152 }), dataset: {} as Record<string, string> }, getContext: () => context }
 let effects: { dependencies?: unknown[]; cleanup?: () => void }[] = []
-function render(properties: AnimatedSpriteProps & { pages: SpritePage[] } = props) {
+function render(properties: Parameters<typeof PagedAnimatedSprite>[0] = props) {
   runtime.cursor = 0; runtime.effects = []
   const element = PagedAnimatedSprite(properties)
   const child = element.props.children as ReactElement & { ref: { current: unknown } }
@@ -67,6 +81,7 @@ function finishPage(index: number) {
   runtime.resources.set(pages[index].src, resource); runtime.pending.get(pages[index].src)?.resolve(resource)
 }
 beforeEach(() => {
+  runtime.hd = false; runtime.decoded = 0; runtime.available.clear(); runtime.requests = []
   effects = []; runtime.slots = []; runtime.cursor = 0; runtime.now = 0; runtime.raf.clear(); runtime.nextRaf = 0; runtime.speed = 1; runtime.reduced = false
   runtime.resources.clear(); runtime.pending.clear(); runtime.released = []; runtime.prepared = []; runtime.delay.clear()
   context.clearRect.mockClear(); context.drawImage.mockClear(); canvas.dataset = {}; canvas.parentElement.dataset = {}
@@ -74,9 +89,88 @@ beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { const id = ++runtime.nextRaf; runtime.raf.set(id, callback); return id })
   vi.stubGlobal('cancelAnimationFrame', (id: number) => runtime.raf.delete(id))
 })
-afterEach(() => { effects.forEach(effect => effect.cleanup?.()); vi.unstubAllGlobals() })
+afterEach(() => { effects.forEach(effect => effect.cleanup?.()); vi.unstubAllGlobals(); vi.useRealTimers() })
 
 describe('paged native playback keeps source clocks and visible ownership', () => {
+  async function startHD(overrides: Partial<AnimatedSpriteProps> = {}) {
+    runtime.hd = true
+    vi.stubGlobal('VideoDecoder', class {})
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+    vi.stubGlobal('window', { devicePixelRatio: 1 })
+    runtime.available.add(0)
+    render({ ...props, detailSource: props.src, ...overrides })
+    finishPage(0)
+    await vi.dynamicImportSettled()
+    await flush()
+    tick(0)
+    expect(canvas.dataset.spriteDetail).toBe('video')
+  }
+
+  it.each([1, 2])('retains the sharp raster on a late decode and retries the same frame at %i×', async speed => {
+    runtime.speed = speed
+    const onCue = vi.fn()
+    await startHD({ cueFrame: 1, onCue })
+    tick(frameMs / speed + 0.1)
+    expect(canvas.dataset.spriteFrame).toBe('0')
+    expect(context.clearRect).toHaveBeenCalledOnce()
+    expect(onCue).not.toHaveBeenCalled()
+    runtime.available.add(1)
+    runtime.repaint()
+    tick(170)
+    expect(runtime.requests).toEqual([0, 1, 1])
+    expect(canvas.dataset.spriteDetail).toBe('video')
+    expect(canvas.dataset.spriteFrame).toBe('1')
+    tick(180)
+    expect(runtime.requests[runtime.requests.length - 1]).toBe(Math.floor(180 * speed / frameMs))
+    expect(onCue).toHaveBeenCalledOnce()
+  })
+
+  it('releases a held reaction even when its HD frame arrives after impact', async () => {
+    const onCue = vi.fn()
+    await startHD({ holdBeforeFrame: 2, cueFrame: 2, onCue })
+    runtime.available.add(1)
+    tick(120)
+    expect(canvas.dataset.spriteHeld).toBe('true')
+    render({ ...props, detailSource: props.src, cueFrame: 2, onCue })
+    expect(onCue).not.toHaveBeenCalled()
+    runtime.available.add(2)
+    runtime.repaint()
+    tick(240)
+    expect(canvas.dataset.spriteFrame).toBe('2')
+    expect(canvas.dataset.spriteHeld).toBe('false')
+    expect(onCue).toHaveBeenCalledOnce()
+  })
+
+  it('resumes a pending HD frame after pausing without requesting an earlier loop', async () => {
+    await startHD({ loop: true })
+    tick(frameMs + 1)
+    render({ ...props, detailSource: props.src, loop: true, paused: true })
+    tick(50)
+    runtime.available.add(1)
+    runtime.repaint()
+    tick(160)
+    expect(canvas.dataset.spriteFrame).toBe('0')
+    render({ ...props, detailSource: props.src, loop: true })
+    tick(5050)
+    expect(runtime.requests).toEqual([0, 1, 1])
+    expect(canvas.dataset.spriteFrame).toBe('1')
+    expect(canvas.dataset.spriteDetail).toBe('video')
+  })
+
+  it('resumes page playback if the decoder never delivers the requested frame', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    await startHD()
+    tick(frameMs + 1)
+    runtime.decoded++
+    vi.advanceTimersByTime(2600)
+    expect(runtime.raf.size).toBe(0)
+    expect(canvas.dataset.spriteDetail).toBe('video')
+    vi.advanceTimersByTime(2500)
+    tick(5200)
+    expect(canvas.dataset.spriteDetail).toBe('page')
+    expect(canvas.dataset.spriteFrame).toBe('1')
+  })
+
   it('draws every source frame, releases at frame 48 and completes after the final frame with next-page warm-up', async () => {
     const onStart = vi.fn(), onCue = vi.fn(), onComplete = vi.fn(), onReady = vi.fn()
     render({ ...props, cueFrame: 48, onStart, onCue, onComplete, onReady })

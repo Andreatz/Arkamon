@@ -89,6 +89,11 @@ export function restoreDetail(base: ImageData, frame: Planes, geometry: DetailGe
   }
 }
 
+/** Size the visible crop, not the transparent margins around all five actions. */
+export function detailSize({ rect, crop }: DetailGeometry, scale: number) {
+  return [Math.min(crop[2], Math.ceil(rect[2] * scale)), Math.min(crop[3], Math.ceil(rect[3] * scale))] as const
+}
+
 export async function openDetail(source: string, count: number, loop: boolean, signal: AbortSignal, repaint: () => void) {
   const geometry = details[source]
   if (!geometry || signal.aborted) return
@@ -101,14 +106,16 @@ export async function openDetail(source: string, count: number, loop: boolean, s
   const { config, samples } = videoTrack(data, count)
 
   // Only decode the video track. No independent media clock, audio playback or seeks.
-  let target = 0, packet = 0, pending = 0, flushed = false
+  let target = 0, packet = 0, pending = 0, flushed = false, decoded = 0
   const frames = new Map<number, Planes>()
   function dispose() {
     if (decoder.state !== 'closed') decoder.close()
     frames.clear()
+    if (!signal.aborted) repaint()
   }
   const decoder = new VideoDecoder({
     async output(frame) {
+      decoded++
       const time = frame.timestamp
       pending++
       try {
@@ -141,11 +148,19 @@ export async function openDetail(source: string, count: number, loop: boolean, s
   signal.addEventListener('abort', dispose, { once: true })
   decoder.configure({ ...config, hardwareAcceleration: 'prefer-software' })
   decoder.ondequeue = pump
+  pump()
 
   return {
     rect: geometry.rect,
+    size: (scale: number) => detailSize(geometry, scale),
+    get failed() { return decoder.state === 'closed' },
+    get progress() { return decoded },
+    get ready() { return frames.has(target) },
     frame(index: number) {
       target += (index - target % count + count) % count
+      // A late tick may already be in the next loop. Its first packet is
+      // an independent keyframe, so skip the obsolete tail of the old loop.
+      if (loop) packet = Math.max(packet, target - index)
       for (const time of frames.keys()) if (time < target) frames.delete(time)
       pump()
       return frames.get(target)
