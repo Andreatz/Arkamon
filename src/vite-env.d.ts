@@ -15,3 +15,15 @@ declare module 'virtual:arkamon-runtime-pages' {
   const sets: Record<string, [front: PackedNativeView | null, back?: PackedNativeView | null] | undefined>
   export default sets
 }
+
+declare module 'virtual:arkamon-detail' {
+  export interface DetailGeometry {
+    // Crop in video pixels and its exact destination inside the padded page cell.
+    crop: [number, number, number, number]
+    rect: [number, number, number, number]
+    screen: 'green' | 'blue' | 'magenta'
+    hash: string
+  }
+  const clips: Record<string, DetailGeometry | undefined>
+  export default clips
+}

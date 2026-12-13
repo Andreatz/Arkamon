@@ -74,13 +74,52 @@ export function compactNativeRuntimeViews(sets) {
   })]))
 }
 
+// Same fixed camera and round-to-even pixel grid as build-arkamon-idle.py.
+function pixel(n) {
+  const lower = Math.floor(n)
+  return n - lower === 0.5 && lower % 2 === 0 ? lower : Math.round(n)
+}
+
+export function detailGeometry({ transform, key, source }) {
+  const [x, y, right, bottom] = transform.sourceUnionAlphaBounds
+  const { sharedScale, logicalCanvasOrigin: origin, viewport } = transform.sharedTransform
+  const { nativeToIdleCoordinateScale: zoom, nativeToIdleCoordinateOffset: offset } = transform.cameraCalibration
+  const w = right - x, h = bottom - y
+  return {
+    crop: [x, y, w, h],
+    rect: [pixel((x * zoom + offset[0]) * sharedScale + origin[0]) + viewport.left,
+      pixel((y * zoom + offset[1]) * sharedScale + origin[1]) + viewport.top,
+      pixel(w * (sharedScale * zoom)), pixel(h * (sharedScale * zoom))],
+    screen: key.screenColour ?? 'green', hash: source.sha256,
+  }
+}
+
+const DETAIL = 'virtual:arkamon-detail'
+
 /** Build-time projection prevents hashes and other verification-only data from entering JS. */
 export function nativeRuntimeManifestPlugin(root) {
   const manifestPath = path.resolve(root, 'src/data/arkamon-paged.json')
   return {
     name: 'arkamon-runtime-page-metadata',
-    resolveId(id) { if (id === MODULE_ID) return RESOLVED_ID },
+    resolveId(id) {
+      if (id === MODULE_ID) return RESOLVED_ID
+      if (id === DETAIL) return '\0' + DETAIL
+    },
     async load(id) {
+      if (id === '\0' + DETAIL) {
+        this.addWatchFile(manifestPath)
+        const { clips } = JSON.parse(await fs.readFile(manifestPath, 'utf8'))
+        const details = {}
+        const entries = Object.values(clips).filter(clip => clip.side === 'front')
+        for (let i = 0; i < entries.length; i += 32) {
+          await Promise.all(entries.slice(i, i + 32).map(async ({ originalSrc }) => {
+            const file = path.join(root, 'public', originalSrc.replace(/\.webp$/, '.metadata.json'))
+            this.addWatchFile(file)
+            details[originalSrc] = detailGeometry(JSON.parse(await fs.readFile(file, 'utf8')))
+          }))
+        }
+        return 'export default ' + JSON.stringify(Object.fromEntries(entries.map(({ originalSrc }) => [originalSrc, details[originalSrc]])))
+      }
       if (id !== RESOLVED_ID) return
       this.addWatchFile(manifestPath)
       const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'))

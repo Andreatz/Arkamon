@@ -124,3 +124,29 @@ test('memory controls update the shared budget while a fast native attack keeps 
   expect(releases[0].time - started.time).toBeGreaterThanOrEqual(950)
   await expect(page.locator('[data-arkamon-first-frame-fallback]')).toHaveCount(0)
 })
+
+test('enlarged Teslat uses the matching HD video and keeps playing if it is unavailable', async ({ page }) => {
+  await page.goto('/')
+  const supported = await page.evaluate(async () =>
+    typeof VideoDecoder !== 'undefined' && (await VideoDecoder.isConfigSupported({ codec: 'avc1.640028' })).supported)
+  test.skip(!supported, 'The browser does not decode AVC through WebCodecs')
+  const mountTeslat = () => page.evaluate(async () => {
+    const harness = await import('/e2e/native-pages-harness.tsx')
+    const state = window as unknown as { hdTest?: { close: () => void } }
+    state.hdTest?.close()
+    state.hdTest = harness.mountNativePages(88, 'idle', 'full')
+  })
+  await mountTeslat()
+  const canvas = page.locator('[data-sprite-renderer="paged-canvas"] canvas')
+  await expect(canvas).toHaveAttribute('data-sprite-detail', 'video')
+  expect(await canvas.evaluate(element => {
+    const surface = element as HTMLCanvasElement
+    const alpha = surface.getContext('2d')!.getImageData(0, 0, surface.width, surface.height).data
+    return surface.height >= 380 && alpha[3] === 0 && alpha.some((value, i) => i % 4 === 3 && value === 255)
+  })).toBe(true)
+
+  await page.route('**/animation-source/raw/88/front/idle.mp4', route => route.abort())
+  await mountTeslat()
+  await expect(canvas).toHaveAttribute('data-sprite-detail', 'page')
+  await expect.poll(() => canvas.getAttribute('data-sprite-frame').then(Number)).toBeGreaterThan(3)
+})

@@ -7,7 +7,7 @@ import { useGamePreferences } from '@/settings/gamePreferences'
 
 /** Native pages share one bounded decoder; the visible canvas survives slow page handovers. */
 export function PagedAnimatedSprite(props: AnimatedSpriteProps & { pages: readonly SpritePage[] }) {
-  const { src, pages, frameWidth, frameHeight, frameCount, startFrame = 0, loop = false, paused = false,
+  const { src, detailSource, pages, frameWidth, frameHeight, frameCount, startFrame = 0, loop = false, paused = false,
     replayKey = 0, holdBeforeFrame, preserveFrameWhileLoading = false, className, style, responsive = false, width, height } = props
   const preferences = useVfxPlaybackPreferences(`${src}:${replayKey}`, loop)
   const speed = props.playbackSpeed ?? preferences.speed
@@ -21,6 +21,48 @@ export function PagedAnimatedSprite(props: AnimatedSpriteProps & { pages: readon
   const playback = useRef<{ releaseGate: (marker: number) => void; wake: () => void } | null>(null)
   const previousGate = useRef({ src, replayKey, marker: holdBeforeFrame })
   const [ready, setReady] = useState(false)
+
+  // Changing size or memory settings must not reset a cue or restart the game clock.
+  const enhancement = useRef<{
+    clip: NonNullable<Awaited<ReturnType<typeof import('../arkamon/nativeDetail').openDetail>>>
+    scale: number
+    cancel: () => void
+  }>()
+  useLayoutEffect(() => {
+    const container = canvasRef.current?.parentElement
+    if (!container || !detailSource || memoryMode === 'low' || preferences.reducedMotion || typeof VideoDecoder === 'undefined') return
+    const request = new AbortController()
+    const cancel = () => {
+      if (request.signal.aborted) return
+      request.abort()
+      enhancement.current = undefined
+    }
+    const repaint = () => playback.current?.wake()
+    let loading = false
+    const resize = () => {
+      const width = Math.max(container.clientWidth, container.getBoundingClientRect().width) * window.devicePixelRatio
+      const scale = Math.min(Math.ceil(width / frameWidth), Math.floor(1920 / Math.max(frameWidth, frameHeight)))
+      if (enhancement.current) {
+        enhancement.current.scale = Math.max(1, scale)
+        repaint()
+      } else if (scale > 1 && !loading) {
+        loading = true
+        const total = pages.reduce((sum, page) => sum + page.frameCount, 0)
+        void import('../arkamon/nativeDetail').then(module =>
+          module.openDetail(detailSource, total, loop, request.signal, repaint)
+        ).then(clip => {
+          if (!request.signal.aborted && clip) {
+            enhancement.current = { clip, scale, cancel }
+            resize()
+          }
+        }).catch(cancel)
+      }
+    }
+    const observer = new ResizeObserver(resize)
+    observer.observe(container)
+    resize()
+    return () => { observer.disconnect(); cancel() }
+  }, [detailSource, pages, loop, frameWidth, frameHeight, memoryMode, preferences.reducedMotion, replayKey])
 
   useLayoutEffect(() => {
     nativeSpritePageCache.setBudget(getNativeSpriteBudget(memoryMode))
@@ -47,7 +89,7 @@ export function PagedAnimatedSprite(props: AnimatedSpriteProps & { pages: readon
     let currentLease: SpritePageLease | null = null, currentPage = -1, pixels: SpritePagePixels | undefined
     let stalledAt: number | undefined, pausedAt: number | undefined, nextPrepared = -1
     let frame = 0
-    let painted: { frame: number; pixels: SpritePagePixels } | undefined
+    let painted: { frame: number; pixels: SpritePagePixels; hd: boolean } | undefined
     const wake = () => { if (active && !raf) raf = requestAnimationFrame(tick) }
     const totalFrames = pages.reduce((sum, page) => sum + page.frameCount, 0)
     const safeStart = Math.max(0, Math.min(startFrame, totalFrames - 1))
@@ -70,7 +112,7 @@ export function PagedAnimatedSprite(props: AnimatedSpriteProps & { pages: readon
     }
     const fail = () => {
       if (!active) return
-      active = false; cancelAnimationFrame(raf); currentLease?.release(); currentLease = null
+      active = false; enhancement.current?.cancel(); cancelAnimationFrame(raf); currentLease?.release(); currentLease = null
       callbacks.current.onError?.()
     }
     const ensurePage = (absolute: number) => {
@@ -93,14 +135,38 @@ export function PagedAnimatedSprite(props: AnimatedSpriteProps & { pages: readon
       const absolute = safeStart + candidate
       const located = ensurePage(absolute)
       if (!pixels) return false
-      if (painted?.frame === absolute && painted.pixels === pixels) return true
+      const detail = enhancement.current
+      const video = detail?.clip.frame(absolute)
+      const scale = detail?.scale ?? 1
+      // Only the video crop can contain non-transparent pixels. Keep the same padded
+      // coordinate system in CSS without allocating the empty border at HD resolution.
+      const [x, y, w, h] = detail?.clip.rect ?? [0, 0, frameWidth, frameHeight]
+      if (painted?.frame === absolute && painted.pixels === pixels && canvas.width === w * scale && (painted.hd || !video)) return true
       const startedAt = performance.now()
       try {
-        context.clearRect(0, 0, frameWidth, frameHeight)
-        context.drawImage(pixels.image, located.col * frameWidth, located.row * frameHeight, frameWidth, frameHeight, 0, 0, frameWidth, frameHeight)
+        // Resize only on a successful draw, so a pending clip keeps its predecessor visible.
+        if (canvas.width !== w * scale) canvas.width = w * scale
+        if (canvas.height !== h * scale) canvas.height = h * scale
+        if (detail || canvas.style?.position) {
+          canvas.style.position = detail ? 'absolute' : ''
+          canvas.style.left = detail ? x / frameWidth * 100 + '%' : ''
+          canvas.style.top = detail ? y / frameHeight * 100 + '%' : ''
+          canvas.style.width = w / frameWidth * 100 + '%'
+          canvas.style.height = h / frameHeight * 100 + '%'
+        }
+        context.clearRect(0, 0, canvas.width, canvas.height)
+        context.drawImage(pixels.image, located.col * frameWidth + x, located.row * frameHeight + y, w, h, 0, 0, canvas.width, canvas.height)
       } catch { fail(); return false }
       frame = candidate
-      painted = { frame: absolute, pixels }
+      let hd = false
+      if (video && detail) {
+        try {
+          detail.clip.paint(context, video)
+          hd = true
+        } catch { detail.cancel() }
+      }
+      painted = { frame: absolute, pixels, hd }
+      canvas.dataset.spriteDetail = hd ? 'video' : 'page'
       canvas.dataset.spriteDrawSource = pixels.kind
       canvas.dataset.spriteDrawSrc = located.page.src
       canvas.dataset.spriteDrawMs = (performance.now() - startedAt).toFixed(2)
@@ -137,7 +203,7 @@ export function PagedAnimatedSprite(props: AnimatedSpriteProps & { pages: readon
         return
       }
       if (pausedAt !== undefined) { if (clock.hasStarted) clock.startedAt += timestamp - pausedAt; pausedAt = undefined }
-      if (completed) return
+      if (completed) { draw(frame); return }
       if (!started) {
         if (!draw(0)) return
         onStart()

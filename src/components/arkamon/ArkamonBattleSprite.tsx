@@ -507,6 +507,7 @@ function AnimatedArkamonVisual({
         <AnimatedSprite
           src={assetUrl(animated.src)}
           pages={animated.pages}
+          detailSource={side === 'front' && reviewFrame === undefined ? animated.src : undefined}
           renderMode="canvas"
           frameWidth={animated.frameWidth}
           frameHeight={animated.frameHeight}
