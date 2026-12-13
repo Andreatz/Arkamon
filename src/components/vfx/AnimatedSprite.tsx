@@ -98,6 +98,7 @@ export function releaseSpriteReactionGate(
 export interface AnimatedSpriteProps {
   src: string
   pages?: readonly SpritePage[]
+  detailSource?: string
   frameWidth: number
   frameHeight: number
   columns: number
