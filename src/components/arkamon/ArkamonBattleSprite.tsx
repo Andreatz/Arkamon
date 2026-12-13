@@ -457,7 +457,9 @@ function AnimatedArkamonVisual({
         transition: { ...procedural.transition, duration: typeof procedural.transition.duration === 'number' ? procedural.transition.duration / speed : procedural.transition.duration },
       })
     } else {
-      controls.set(neutral.animate)
+      // Neutral filters on a padded animated canvas force offscreen passes
+      // over the entire transparent area, particularly during camera zooms.
+      controls.set({ ...neutral.animate, filter: 'none' })
     }
     return () => controls.stop()
   }, [controls, speciesId, side, run.animation, holdReactionUntilImpact, playbackPaused, reduceMotion, animationEnabled, useProcedural, run.replayKey, speed])

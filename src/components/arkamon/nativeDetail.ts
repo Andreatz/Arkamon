@@ -1,3 +1,5 @@
+import { nativeSpritePageCache } from '@/utils/spritePageCache'
+import { getNativeRuntimeClip } from './nativeRuntimePages'
 import { createFile, MP4BoxBuffer, type VisualSampleEntry } from 'mp4box'
 import details, { type DetailGeometry } from 'virtual:arkamon-detail'
 
@@ -28,111 +30,161 @@ export function videoTrack(data: ArrayBuffer, count: number) {
   }
 }
 
-interface Planes {
-  bytes: Uint8Array
-  y: PlaneLayout
-  u: PlaneLayout
-  v: PlaneLayout
-  step: number
-  bt709: boolean
-}
-
-/** Read native YUV planes directly. Drawing an entire 1080p video to a second canvas
- * and reading it back synchronously can cost more than a frame on software renderers. */
-async function readPlanes(frame: VideoFrame): Promise<Planes> {
-  const planar = frame.format === 'I420'
-  if ((!planar && frame.format !== 'NV12') || frame.colorSpace.fullRange) throw new Error('Unsupported video planes')
-  const bytes = new Uint8Array(frame.allocationSize())
-  const [y, u, v] = await frame.copyTo(bytes)
-  return { bytes, y, u, v: planar ? v : { offset: u.offset + 1, stride: u.stride },
-    step: planar ? 1 : 2, bt709: frame.colorSpace.matrix === 'bt709' }
-}
-
-/** Sample the original luma bilinearly. Keep the existing alpha, keyed edges and
- * translucent glows, and reject chroma spill without neutralising green characters. */
-export function restoreDetail(base: ImageData, frame: Planes, geometry: DetailGeometry) {
-  const { data, width, height } = base
-  const { bytes, y, u, v, step, bt709 } = frame
-  const { crop: [left, top, w, h], screen } = geometry
-  const dx = w / width, dy = h / height
-  const rv = bt709 ? 459 : 409, gu = bt709 ? 55 : 100, gv = bt709 ? 136 : 208, bu = bt709 ? 541 : 516
-  for (let row = 0; row < height; row++) {
-    const sy = top + Math.max(0, Math.min(h - 1, (row + 0.5) * dy - 0.5))
-    const y0 = y.offset + Math.floor(sy) * y.stride
-    const y1 = y.offset + Math.ceil(sy) * y.stride
-    const fy = sy - Math.floor(sy), uvRow = Math.round(sy) >> 1
-    for (let col = 0; col < width; col++) {
-      const i = (row * width + col) * 4
-      if (data[i + 3] < 235) continue
-      const sx = left + Math.max(0, Math.min(w - 1, (col + 0.5) * dx - 0.5))
-      const uv = (Math.round(sx) >> 1) * step
-      const cb = bytes[u.offset + uvRow * u.stride + uv] - 128
-      const cr = bytes[v.offset + uvRow * v.stride + uv] - 128
-      const x0 = Math.floor(sx), x1 = Math.ceil(sx), fx = sx - x0
-      const a = bytes[y0 + x0] * (1 - fx) + bytes[y0 + x1] * fx
-      const b = bytes[y1 + x0] * (1 - fx) + bytes[y1 + x1] * fx
-      const light = 298 * (a + (b - a) * fy - 16) + 128
-      const red = (light + rv * cr) >> 8
-      const green = (light - gu * cb - gv * cr) >> 8
-      const blue = (light + bu * cb) >> 8
-      const spill = screen === 'green' ? green - Math.max(red, blue)
-        : screen === 'blue' ? blue - Math.max(red, green) : Math.min(red, blue) - green
-      if (spill > 12) {
-        const existing = screen === 'green' ? data[i + 1] - Math.max(data[i], data[i + 2])
-          : screen === 'blue' ? data[i + 2] - Math.max(data[i], data[i + 1]) : Math.min(data[i], data[i + 2]) - data[i + 1]
-        if (spill > Math.max(0, existing) + 12) continue
-      }
-      data[i] = red
-      data[i + 1] = green
-      data[i + 2] = blue
-    }
-  }
-}
+export { restoreDetail } from './detailPixels'
 
 /** Size the visible crop, not the transparent margins around all five actions. */
 export function detailSize({ rect, crop }: DetailGeometry, scale: number) {
   return [Math.min(crop[2], Math.ceil(rect[2] * scale)), Math.min(crop[3], Math.ceil(rect[3] * scale))] as const
 }
 
-export async function openDetail(source: string, count: number, loop: boolean, signal: AbortSignal, repaint: () => void) {
+// Retain compressed tracks only for the active battle. No audio, media clock
+// or network round-trip is needed when an action returns to idle.
+type Track = ReturnType<typeof videoTrack>
+const warm = new Map<string, Promise<Track | undefined>>()
+type Pose = { bitmap: ImageBitmap; index: number }
+const openings = new Map<string, Pose[]>()
+async function readTrack(source: string, count: number, signal: AbortSignal) {
   const geometry = details[source]
   if (!geometry || signal.aborted) return
-  const url = detailUrl(source, import.meta.env.VITE_MEDIA_REVISION)
-  const response = await fetch(url, { signal })
+  const response = await fetch(detailUrl(source, import.meta.env.VITE_MEDIA_REVISION), { signal })
   if (!response.ok) return
   const data = await response.arrayBuffer()
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data))
   if (signal.aborted || Array.from(digest, b => b.toString(16).padStart(2, '0')).join('') !== geometry.hash) return
-  const { config, samples } = videoTrack(data, count)
+  return videoTrack(data, count)
+}
 
-  // Only decode the video track. No independent media clock, audio playback or seeks.
-  let target = 0, packet = 0, pending = 0, flushed = false, decoded = 0
-  const frames = new Map<number, Planes>()
+// Render the opening pose of the next action while the previous pose is
+// playing. Cache a second pose for short actions so movement can start
+// even when a fresh decoder takes longer than the first few frames.
+async function prepareOpening(source: string, count: number, signal: AbortSignal) {
+  const runtime = getNativeRuntimeClip(source)
+  if (!runtime || signal.aborted) return
+  const page = runtime.pages[0]
+  const stop = new AbortController()
+  const cancel = () => stop.abort()
+  const timer = setTimeout(cancel, 4000)
+  signal.addEventListener('abort', cancel, { once: true })
+  const lease = nativeSpritePageCache.acquire(page)
+  try {
+    const { image } = await lease.ready
+    if (stop.signal.aborted) return
+    if (!(image instanceof ImageBitmap)) return
+    const clip = await openDetail(source, count, false, stop.signal, () => {})
+    if (!clip || stop.signal.aborted) return
+    const poses: Pose[] = []
+    const clear = () => {
+      if (openings.get(source) === poses) openings.delete(source)
+      for (const pose of poses) pose.bitmap.close()
+    }
+    signal.addEventListener('abort', clear, { once: true })
+    const step = Math.min(8, page.frameCount - 1)
+    for (const index of step && !source.endsWith('/idle.webp') ? [0, step] : [0]) {
+      const pose = await clip.opening(image, index,
+        (index % page.columns) * runtime.frameWidth, Math.floor(index / page.columns) * runtime.frameHeight)
+      if (!pose) return
+      if (signal.aborted) { pose.bitmap.close(); return }
+      poses.push(pose)
+      openings.set(source, poses)
+    }
+  } finally {
+    clearTimeout(timer)
+    signal.removeEventListener('abort', cancel)
+    lease.release()
+    cancel()
+  }
+}
+
+export function prepareDetail(source: string, count: number, signal: AbortSignal) {
+  const track = readTrack(source, count, signal).catch(() => undefined)
+  warm.set(source, track)
+  const forget = () => { if (warm.get(source) === track) warm.delete(source) }
+  signal.addEventListener('abort', forget, { once: true })
+  void track.then(result => {
+    if (!result) forget()
+    else if (!signal.aborted && /\/(idle|attack|hit)\.webp$/.test(source)) {
+      void prepareOpening(source, count, signal).catch(() => {})
+    }
+  })
+  return track
+}
+
+export async function openDetail(source: string, count: number, loop: boolean, signal: AbortSignal, repaint: () => void) {
+  const geometry = details[source]
+  if (!geometry || signal.aborted || typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return
+  // The battle effect and the first visible reader can mount in the same commit.
+  await Promise.resolve()
+  const track = await (warm.get(source) ?? readTrack(source, count, signal))
+  if (signal.aborted || !track) return
+  const { config, samples } = track
+  const worker = new Worker(new URL('./detail.worker.ts', import.meta.url), { type: 'module' })
+  let decoded = 0, target = 0, packet = 0, flushed = false, busy = false
+  let previousPage: ImageBitmap | undefined
+  let completed: { bitmap: ImageBitmap; index: number } | undefined
+  let resolveFirst: ((value?: typeof completed) => void) | undefined
+  let requested = -1
+  let pending: { page: ImageBitmap; x: number; y: number; scale: number } | undefined
+  const frames = new Map<number, VideoFrame>()
   function dispose() {
+    resolveFirst?.()
+    worker.terminate()
     if (decoder.state !== 'closed') decoder.close()
+    for (const frame of frames.values()) frame.close()
     frames.clear()
+    completed?.bitmap.close()
+    completed = undefined
     if (!signal.aborted) repaint()
   }
   const decoder = new VideoDecoder({
-    async output(frame) {
+    output(frame) {
       decoded++
-      const time = frame.timestamp
-      pending++
-      try {
-        if (signal.aborted || time < target) return
-        const planes = await readPlanes(frame)
-        if (decoder.state === 'closed' || time < target) return
-        frames.set(time, planes)
-        if (time === target) repaint()
-      } catch { dispose() }
-      finally { frame.close(); pending--; pump() }
+      if (signal.aborted || frame.timestamp < target) frame.close()
+      else {
+        frames.set(frame.timestamp, frame)
+        if (frame.timestamp === target) submit()
+      }
+      pump()
     },
     error: dispose,
   })
-  function pump() {
-    if (decoder.state !== 'configured' || flushed || frames.size + pending >= 4) return
+  worker.onerror = dispose
+  worker.onmessage = ({ data }: MessageEvent<ImageBitmap | null>) => {
+    if (!data) { dispose(); return }
+    if (signal.aborted) { data.close(); return }
+    if (resolveFirst) {
+      busy = false
+      resolveFirst({ bitmap: data, index: requested })
+      resolveFirst = undefined
+      return
+    }
+    completed?.bitmap.close()
+    completed = { bitmap: data, index: requested }
+    busy = false
+    submit()
+    repaint()
+  }
+  // Submit as soon as both inputs are ready, without waiting for another
+  // animation tick. Only one job and one pending pair can exist per reader.
+  function submit() {
+    const video = frames.get(target)
+    if (busy || !video || !pending) return
+    if (!pending.page.width) { pending = undefined; repaint(); return }
+    const [width, height] = detailSize(geometry!, pending.scale)
+    busy = true
+    requested = target
+    frames.delete(target)
     try {
-      while (decoder.decodeQueueSize < 3 && packet < target + 12) {
+      const page = previousPage === pending.page ? undefined : pending.page
+      const job = { video, page, geometry: geometry!, x: pending.x, y: pending.y, width, height }
+      worker.postMessage(job satisfies import('./detail.worker').DetailRequest, [video])
+      previousPage = pending.page
+      pending = undefined
+    } catch { video.close(); dispose() }
+  }
+  function pump() {
+    if (decoder.state !== 'configured' || flushed || frames.size >= 4) return
+    try {
+      while (decoder.decodeQueueSize < 3 && packet < target + 20) {
         if (!loop && packet >= count) {
           flushed = true
           void decoder.flush().catch(dispose)
@@ -146,29 +198,47 @@ export async function openDetail(source: string, count: number, loop: boolean, s
     } catch { dispose() }
   }
   signal.addEventListener('abort', dispose, { once: true })
-  decoder.configure({ ...config, hardwareAcceleration: 'prefer-software' })
+  try { decoder.configure({ ...config, optimizeForLatency: true }) }
+  catch { dispose(); return }
   decoder.ondequeue = pump
   pump()
 
   return {
     rect: geometry.rect,
     size: (scale: number) => detailSize(geometry, scale),
-    get failed() { return decoder.state === 'closed' },
     get progress() { return decoded },
-    get ready() { return frames.has(target) },
-    frame(index: number) {
-      target += (index - target % count + count) % count
-      // A late tick may already be in the next loop. Its first packet is
-      // an independent keyframe, so skip the obsolete tail of the old loop.
-      if (loop) packet = Math.max(packet, target - index)
-      for (const time of frames.keys()) if (time < target) frames.delete(time)
-      pump()
-      return frames.get(target)
+    opening(image: ImageBitmap, index: number, x: number, y: number) {
+      return new Promise<typeof completed>(resolve => {
+        if (decoder.state === 'closed') return resolve(undefined)
+        resolveFirst = resolve
+        target = index
+        for (const [time, frame] of frames) if (time < target) { frame.close(); frames.delete(time) }
+        pump()
+        pending = { page: image, x, y, scale: Math.min(4, 1440 / geometry.rect[2]) }
+        submit()
+      })
     },
-    paint(ctx: CanvasRenderingContext2D, frame: Planes) {
-      const base = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height)
-      restoreDetail(base, frame, geometry)
-      ctx.putImageData(base, 0, 0)
+    frame(index: number, image: CanvasImageSource, x: number, y: number, scale: number) {
+      if (decoder.state === 'closed') return
+      // Decode one pair at a time, even when the game clock is ahead. Never
+      // discard a requested frame before it can be paired with its own matte.
+      const poses = openings.get(source)
+      const opening = poses?.[1] && poses[1].index <= index ? poses[1] : poses?.[0]
+      const visible = opening && (!completed || completed.index < opening.index) ? opening : completed
+      if (!(image instanceof ImageBitmap)) return visible
+      if (!pending || !pending.page.width) {
+        target += (index - target % count + count) % count
+        if (loop) packet = Math.max(packet, target - index)
+        for (const [time, frame] of frames) if (time < target) { frame.close(); frames.delete(time) }
+        pump()
+        if (target === requested || target === opening?.index) return visible
+        pending = { page: image, x, y, scale }
+      }
+      submit()
+      return visible
+    },
+    paint(ctx: CanvasRenderingContext2D, result: { bitmap: ImageBitmap }) {
+      ctx.drawImage(result.bitmap, 0, 0, ctx.canvas.width, ctx.canvas.height)
     },
   }
 }

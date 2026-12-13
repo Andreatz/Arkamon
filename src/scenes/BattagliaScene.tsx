@@ -853,12 +853,15 @@ export function BattagliaScene() {
     const active = { cancel: () => { playback.cancel(); sequence.cancel() } }
     activePlaybackRef.current?.cancel()
     activePlaybackRef.current = active
-    // All resources are ready before either clip's native clock can start.
-    void Promise.all([
+    // A cold response from the media host must not hold the start of the
+    // turn. After a short head start the sprite and VFX readers own loading.
+    const ready = Promise.all([
       prepareArkamonAnimationPlayback(attacker.specieId, attackerView, 'attack'),
       target ? prepareArkamonAnimationPlayback(target.specieId, targetView, 'hit') : Promise.resolve(),
       prepareMoveVfxPlayback(move, effectId, false),
-    ]).then(() => {
+    ])
+    const deadline = new Promise<void>(resolve => window.setTimeout(resolve, 200))
+    void Promise.race([ready, deadline]).then(() => {
       if (activePlaybackRef.current === active) playback.start()
     })
   }
