@@ -3925,9 +3925,9 @@
     },
     {
       "id": "portrait-115",
-      "source": "Arkamon-Icone/arkamon_115.png",
-      "sourceSha256": "0f2e209562c9acc907478a11067476373409878ff4e8578715ac5e3b81ec1d6f",
-      "sourceBytes": 1764055,
+      "source": "asset-inbox/lotto-5/arkamon/arkamon_115.png",
+      "sourceSha256": "6a212d72158dd254bd55d17a248b12fb6cb7d1ceb90e563ad80ad284f02429fb",
+      "sourceBytes": 1680471,
       "role": "Ritratto compatto Arkamon 115",
       "originalWidth": 1254,
       "originalHeight": 1254,
@@ -3944,14 +3944,14 @@
       "width": 640,
       "height": 640,
       "file": "portrait-115.webp",
-      "bytes": 124552,
-      "sha256": "7d63eab2a5d78f5917664bba74b8b9c2475e2e66f71798ea99788c0c893e1918"
+      "bytes": 131002,
+      "sha256": "4ef304f88f0a64074fb7227a52fdb83a80b0b456501f36bcc54292c60c48e664"
     },
     {
       "id": "portrait-116",
-      "source": "Arkamon-Icone/arkamon_116.png",
-      "sourceSha256": "16f2c34b586bd728872bd9b70fe68f213cb8e520e1c094d1400b8e07a1304bb4",
-      "sourceBytes": 1806278,
+      "source": "asset-inbox/lotto-5/arkamon/arkamon_116.png",
+      "sourceSha256": "4950a417db0a2f3133ce80c64ae581f903639d7f28964aa4b724fab96b1f08da",
+      "sourceBytes": 1829902,
       "role": "Ritratto compatto Arkamon 116",
       "originalWidth": 1254,
       "originalHeight": 1254,
@@ -3968,14 +3968,14 @@
       "width": 640,
       "height": 640,
       "file": "portrait-116.webp",
-      "bytes": 137460,
-      "sha256": "084d3736bdc675d0262aeb60b2000865076eab890dc91aa717cb264c9c47dd75"
+      "bytes": 159302,
+      "sha256": "bceb7bc14ac5bf5588b2d9e38d3e783e3bf49424651a21eaa78df3713cf760e0"
     },
     {
       "id": "portrait-117",
-      "source": "Arkamon-Icone/arkamon_117.png",
-      "sourceSha256": "719aac5aa6fd2277bf46987b30334d3ec04fcd56a0ee9932b519ecc751e2206b",
-      "sourceBytes": 1849138,
+      "source": "asset-inbox/lotto-5/arkamon/arkamon_117.png",
+      "sourceSha256": "b76477518d87640f8e38891ca215b73bf70e814cd50c3bc3d6881d0a43b33d87",
+      "sourceBytes": 1720112,
       "role": "Ritratto compatto Arkamon 117",
       "originalWidth": 1254,
       "originalHeight": 1254,
@@ -3992,8 +3992,8 @@
       "width": 640,
       "height": 640,
       "file": "portrait-117.webp",
-      "bytes": 144552,
-      "sha256": "a5a9f4d526fad45d1018587343e9752ddca66175bbd8f59c43ca02a0ce818c59"
+      "bytes": 113124,
+      "sha256": "50e36f1021aa58e175c165cefdd706b9f8e9177e2ab6d0e1fc7f5f0c51f404b6"
     },
     {
       "id": "portrait-119",
@@ -4021,9 +4021,9 @@
     },
     {
       "id": "portrait-120",
-      "source": "Arkamon-Icone/arkamon_120.png",
-      "sourceSha256": "9ce439340de2b1f37417ee5baa9ab5cea189a3e43a67e40f5a71e578c5d044e4",
-      "sourceBytes": 1629655,
+      "source": "asset-inbox/lotto-5/arkamon/arkamon_120.png",
+      "sourceSha256": "166f4a3bebfea52ee52411aba4387e37bb4bb82d6471243ae6ae97164ae8aa46",
+      "sourceBytes": 1693613,
       "role": "Ritratto compatto Arkamon 120",
       "originalWidth": 1254,
       "originalHeight": 1254,
@@ -4040,14 +4040,14 @@
       "width": 640,
       "height": 640,
       "file": "portrait-120.webp",
-      "bytes": 115322,
-      "sha256": "00a34b13b4d9bf996707110fd35c54012c637e4261d50b8b647a99f330fc269c"
+      "bytes": 106800,
+      "sha256": "b2790131125998ce4458af56e17da69d3f3fd73c04379a602473bb8e51664738"
     },
     {
       "id": "portrait-121",
-      "source": "Arkamon-Icone/arkamon_121.png",
-      "sourceSha256": "bcfce47b3fd56748931904ecb7d17fbcc739450dc4e1190c1af46e79d4324929",
-      "sourceBytes": 1738129,
+      "source": "asset-inbox/lotto-5/arkamon/arkamon_121.png",
+      "sourceSha256": "733e84b54f7198c105037d868a9975776091dd5984ba30bdf57c4edb73488380",
+      "sourceBytes": 2090030,
       "role": "Ritratto compatto Arkamon 121",
       "originalWidth": 1254,
       "originalHeight": 1254,
@@ -4064,14 +4064,14 @@
       "width": 640,
       "height": 640,
       "file": "portrait-121.webp",
-      "bytes": 133260,
-      "sha256": "5a3ef9210ad28a27533284cc205ae0e0288555e5a18037d05a37c2374bf82905"
+      "bytes": 158724,
+      "sha256": "6ef4d1b9218981b61dfccf570e67a6f1acfe4dd66376629e611d53e9d532a018"
     },
     {
       "id": "portrait-122",
-      "source": "Arkamon-Icone/arkamon_122.png",
-      "sourceSha256": "e716c05338c9b94075b10e20bc5f71e92620f488f52d0444dbd5bf229605f27f",
-      "sourceBytes": 1979981,
+      "source": "asset-inbox/lotto-5/arkamon/arkamon_122.png",
+      "sourceSha256": "3525bc50481b61b9752ba74ebd777da49b812ed99abe222152499f08cf51533a",
+      "sourceBytes": 1986945,
       "role": "Ritratto compatto Arkamon 122",
       "originalWidth": 1254,
       "originalHeight": 1254,
@@ -4088,14 +4088,14 @@
       "width": 640,
       "height": 640,
       "file": "portrait-122.webp",
-      "bytes": 154818,
-      "sha256": "dd9421d5b3e6810bac063e2c9701824b8f3d152c4d1060dd5c8305cc35ce14dd"
+      "bytes": 143260,
+      "sha256": "57a78d31940cf0bf1047a1fffa9404e0133713a772d46120af5ca779757a47a5"
     },
     {
       "id": "portrait-123",
-      "source": "Arkamon-Icone/arkamon_123.png",
-      "sourceSha256": "eb257a4cdc5d25660a9f35713ac828523abe97f9090c167e5886146ef37eabc0",
-      "sourceBytes": 1551765,
+      "source": "asset-inbox/lotto-5/arkamon/arkamon_123.png",
+      "sourceSha256": "d84ab66a895437c96576bc727b690be5bf8351e7fe8d5d4b1082ca4677243f40",
+      "sourceBytes": 1639801,
       "role": "Ritratto compatto Arkamon 123",
       "originalWidth": 1254,
       "originalHeight": 1254,
@@ -4112,14 +4112,14 @@
       "width": 640,
       "height": 640,
       "file": "portrait-123.webp",
-      "bytes": 111646,
-      "sha256": "32e9da7a94e7229160721385395b7ecaa6deb75a692641d7255756a6dad6c21a"
+      "bytes": 108250,
+      "sha256": "0f9fdd2f42ab1f49e873c6b5b1c132803c33ec7fab7b1fa1b26e0d5cb52c2f4f"
     },
     {
       "id": "portrait-124",
-      "source": "Arkamon-Icone/arkamon_124.png",
-      "sourceSha256": "f3afe39c5a5d6615c77bd6a5922ccb2f76cb8fc7120f5f10d39650dc794cde6f",
-      "sourceBytes": 1757276,
+      "source": "asset-inbox/lotto-5/arkamon/arkamon_124.png",
+      "sourceSha256": "240ba37f879eba550e3d561bc4163aceb82d4c8b43c207ee05f660bc9a5791f5",
+      "sourceBytes": 1836031,
       "role": "Ritratto compatto Arkamon 124",
       "originalWidth": 1254,
       "originalHeight": 1254,
@@ -4136,8 +4136,8 @@
       "width": 640,
       "height": 640,
       "file": "portrait-124.webp",
-      "bytes": 136502,
-      "sha256": "9a42f32cc79f90d4a45f473940c8a8bf59143b5113ef0c4c99fa1f89456f4313"
+      "bytes": 136432,
+      "sha256": "4353e315d2818fe98af3d46269a192cc7b817775cb20b4eb425d29c6a0c1e53c"
     },
     {
       "id": "portrait-125",
@@ -4358,26 +4358,26 @@
     {
       "id": "portrait-114",
       "source": "asset-inbox/lotto-5/arkamon/arkamon_114.png",
-      "sourceSha256": "312ad3ebb7aa43b6abc11e7b7fea2d685a1f779ff4461fd3fe88739fb8c28abd",
-      "sourceBytes": 1031730,
+      "sourceSha256": "1293728b91e7b6d6fca71f26a882f7a59022a083850df5d3ee69787ca5fbc6f1",
+      "sourceBytes": 1403070,
       "role": "Ritratto compatto Arkamon 114",
-      "originalWidth": 1024,
-      "originalHeight": 1024,
+      "originalWidth": 1254,
+      "originalHeight": 1254,
       "trim": false,
       "trimBounds": {
         "left": 0,
         "top": 0,
-        "width": 1024,
-        "height": 1024
+        "width": 1254,
+        "height": 1254
       },
-      "cropWidth": 1024,
-      "cropHeight": 1024,
+      "cropWidth": 1254,
+      "cropHeight": 1254,
       "rotate": 0,
       "width": 640,
       "height": 640,
       "file": "portrait-114.webp",
-      "bytes": 107958,
-      "sha256": "5a245744436c8e63763a9ec5caa591b720806fb540d8073ae99d79d6fcf12c55"
+      "bytes": 92848,
+      "sha256": "6ca3cee0e3474b90be4c5148b4d01833388208a30389652e57d7b86d5f2f8494"
     },
     {
       "id": "portrait-118",
