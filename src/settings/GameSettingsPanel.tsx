@@ -44,7 +44,7 @@ export function GameSettingsPanel() {
         <option value="normal">Normale</option><option value="large">Grande</option><option value="tv">Modalità TV (diretta e schermo lontano)</option>
       </select>
     </label>
-    <p className="text-sm text-slate-300">La memoria ridotta prepara meno pagine contemporaneamente. Dettagli, trasparenza, frame e velocità restano identici.</p>
+    <p className="text-sm text-slate-300">Standard usa i video HD per le animazioni ingrandite quando disponibili. Memoria ridotta usa i fotogrammi leggeri.</p>
     <p className="text-sm text-slate-300">Le preferenze vengono ricordate su questo dispositivo. Dadi, turni e regole restano identici; il risultato del colpo viene mostrato prima del KO.</p>
   </section>
 }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import details from 'virtual:arkamon-detail'
-import { detailUrl, restoreDetail, videoTrack } from '../nativeDetail'
+import { detailSize, detailUrl, restoreDetail, videoTrack } from '../nativeDetail'
 import { getNativeRuntimeClip } from '../nativeRuntimePages'
 
 describe('HD animation layer', () => {
@@ -25,7 +25,13 @@ describe('HD animation layer', () => {
     }
   })
 
-  it.each([88, 126, 127, 150, 162, 184])('matches %i to the original video in presentation order', id => {
+  it('uses the visible size of Piox at battle scale, capped by the source crop', () => {
+    const geometry = details['/sprites/arkamon/65/front/idle.webp']!
+    expect(detailSize(geometry, 504 / 192)).toEqual([675, 499])
+    expect(detailSize(geometry, 8)).toEqual(geometry.crop.slice(2))
+  })
+
+  it.each([65, 88, 126, 127, 150, 162, 184])('matches %i to the original video in presentation order', id => {
     const source = `/sprites/arkamon/${id}/front/idle.webp`
     const clip = getNativeRuntimeClip(source)!
     const data = readFileSync('.' + detailUrl(source))
