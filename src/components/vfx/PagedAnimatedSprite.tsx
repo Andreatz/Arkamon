@@ -92,7 +92,7 @@ export function PagedAnimatedSprite(props: AnimatedSpriteProps & { pages: readon
     let pendingSample: ReturnType<typeof getSpritePlaybackSample> | undefined
     let frame = 0
     let painted: { frame: number; pixels: SpritePagePixels; video?: object } | undefined
-    let lastHD = 0, missedDraws = 0
+    let lastHD = 0, missedDraws = 0, progress = -1
     const wake = () => { if (active && !raf) raf = requestAnimationFrame(tick) }
     const totalFrames = pages.reduce((sum, page) => sum + page.frameCount, 0)
     const safeStart = Math.max(0, Math.min(startFrame, totalFrames - 1))
@@ -157,7 +157,11 @@ export function PagedAnimatedSprite(props: AnimatedSpriteProps & { pages: readon
       const video = detail?.clip.frame(absolute, pixels.image, located.col * frameWidth, located.row * frameHeight, detail.scale)
       // The game clock and cue delivery never depend on the HD worker.
       // Keep a recent sharp frame while the next one is being composited.
-      if (video && painted?.video === video && (now - lastHD < 180 || ++missedDraws < 5)) {
+      if (detail && progress !== detail.clip.progress) {
+        progress = detail.clip.progress
+        missedDraws = 0
+      }
+      if (video && painted?.video === video && (now - lastHD < 220 || ++missedDraws < 5)) {
         frame = candidate
         return true
       }

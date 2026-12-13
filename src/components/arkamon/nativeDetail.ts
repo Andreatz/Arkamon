@@ -41,7 +41,8 @@ export function detailSize({ rect, crop }: DetailGeometry, scale: number) {
 // or network round-trip is needed when an action returns to idle.
 type Track = ReturnType<typeof videoTrack>
 const warm = new Map<string, Promise<Track | undefined>>()
-const openings = new Map<string, { bitmap: ImageBitmap; index: number }>()
+type Pose = { bitmap: ImageBitmap; index: number }
+const openings = new Map<string, Pose[]>()
 async function readTrack(source: string, count: number, signal: AbortSignal) {
   const geometry = details[source]
   if (!geometry || signal.aborted) return
@@ -54,10 +55,12 @@ async function readTrack(source: string, count: number, signal: AbortSignal) {
 }
 
 // Render the opening pose of the next action while the previous pose is
-// playing. Keep just that bitmap, never a second running decoder.
+// playing. Cache a second pose for short actions so movement can start
+// even when a fresh decoder takes longer than the first few frames.
 async function prepareOpening(source: string, count: number, signal: AbortSignal) {
-  const page = getNativeRuntimeClip(source)?.pages[0]
-  if (!page || signal.aborted) return
+  const runtime = getNativeRuntimeClip(source)
+  if (!runtime || signal.aborted) return
+  const page = runtime.pages[0]
   const stop = new AbortController()
   const cancel = () => stop.abort()
   const timer = setTimeout(cancel, 4000)
@@ -67,17 +70,23 @@ async function prepareOpening(source: string, count: number, signal: AbortSignal
     const { image } = await lease.ready
     if (stop.signal.aborted) return
     if (!(image instanceof ImageBitmap)) return
-    const clip = await openDetail(source, count, false, stop.signal, () => {}, true)
+    const clip = await openDetail(source, count, false, stop.signal, () => {})
     if (!clip || stop.signal.aborted) return
-    const first = await clip.opening(image)
-    if (!first) return
-    if (signal.aborted) { first.bitmap.close(); return }
-    openings.get(source)?.bitmap.close()
-    openings.set(source, first)
-    signal.addEventListener('abort', () => {
-      if (openings.get(source) === first) openings.delete(source)
-      first.bitmap.close()
-    }, { once: true })
+    const poses: Pose[] = []
+    const clear = () => {
+      if (openings.get(source) === poses) openings.delete(source)
+      for (const pose of poses) pose.bitmap.close()
+    }
+    signal.addEventListener('abort', clear, { once: true })
+    const step = Math.min(8, page.frameCount - 1)
+    for (const index of step && !source.endsWith('/idle.webp') ? [0, step] : [0]) {
+      const pose = await clip.opening(image, index,
+        (index % page.columns) * runtime.frameWidth, Math.floor(index / page.columns) * runtime.frameHeight)
+      if (!pose) return
+      if (signal.aborted) { pose.bitmap.close(); return }
+      poses.push(pose)
+      openings.set(source, poses)
+    }
   } finally {
     clearTimeout(timer)
     signal.removeEventListener('abort', cancel)
@@ -100,7 +109,7 @@ export function prepareDetail(source: string, count: number, signal: AbortSignal
   return track
 }
 
-export async function openDetail(source: string, count: number, loop: boolean, signal: AbortSignal, repaint: () => void, openingOnly = false) {
+export async function openDetail(source: string, count: number, loop: boolean, signal: AbortSignal, repaint: () => void) {
   const geometry = details[source]
   if (!geometry || signal.aborted || typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return
   // The battle effect and the first visible reader can mount in the same commit.
@@ -109,7 +118,7 @@ export async function openDetail(source: string, count: number, loop: boolean, s
   if (signal.aborted || !track) return
   const { config, samples } = track
   const worker = new Worker(new URL('./detail.worker.ts', import.meta.url), { type: 'module' })
-  let target = 0, packet = 0, flushed = false, busy = false
+  let decoded = 0, target = 0, packet = 0, flushed = false, busy = false
   let previousPage: ImageBitmap | undefined
   let completed: { bitmap: ImageBitmap; index: number } | undefined
   let resolveFirst: ((value?: typeof completed) => void) | undefined
@@ -128,6 +137,7 @@ export async function openDetail(source: string, count: number, loop: boolean, s
   }
   const decoder = new VideoDecoder({
     output(frame) {
+      decoded++
       if (signal.aborted || frame.timestamp < target) frame.close()
       else {
         frames.set(frame.timestamp, frame)
@@ -141,7 +151,12 @@ export async function openDetail(source: string, count: number, loop: boolean, s
   worker.onmessage = ({ data }: MessageEvent<ImageBitmap | null>) => {
     if (!data) { dispose(); return }
     if (signal.aborted) { data.close(); return }
-    if (resolveFirst) { resolveFirst({ bitmap: data, index: requested }); return }
+    if (resolveFirst) {
+      busy = false
+      resolveFirst({ bitmap: data, index: requested })
+      resolveFirst = undefined
+      return
+    }
     completed?.bitmap.close()
     completed = { bitmap: data, index: requested }
     busy = false
@@ -170,7 +185,7 @@ export async function openDetail(source: string, count: number, loop: boolean, s
     if (decoder.state !== 'configured' || flushed || frames.size >= 4) return
     try {
       while (decoder.decodeQueueSize < 3 && packet < target + 20) {
-        if (!loop && packet >= (openingOnly ? 1 : count)) {
+        if (!loop && packet >= count) {
           flushed = true
           void decoder.flush().catch(dispose)
           break
@@ -191,11 +206,15 @@ export async function openDetail(source: string, count: number, loop: boolean, s
   return {
     rect: geometry.rect,
     size: (scale: number) => detailSize(geometry, scale),
-    opening(image: ImageBitmap) {
+    get progress() { return decoded },
+    opening(image: ImageBitmap, index: number, x: number, y: number) {
       return new Promise<typeof completed>(resolve => {
         if (decoder.state === 'closed') return resolve(undefined)
         resolveFirst = resolve
-        pending = { page: image, x: 0, y: 0, scale: Math.min(4, 1440 / geometry.rect[2]) }
+        target = index
+        for (const [time, frame] of frames) if (time < target) { frame.close(); frames.delete(time) }
+        pump()
+        pending = { page: image, x, y, scale: Math.min(4, 1440 / geometry.rect[2]) }
         submit()
       })
     },
@@ -203,18 +222,20 @@ export async function openDetail(source: string, count: number, loop: boolean, s
       if (decoder.state === 'closed') return
       // Decode one pair at a time, even when the game clock is ahead. Never
       // discard a requested frame before it can be paired with its own matte.
-      const opening = openings.get(source)
-      if (!(image instanceof ImageBitmap)) return completed ?? opening
+      const poses = openings.get(source)
+      const opening = poses?.[1] && poses[1].index <= index ? poses[1] : poses?.[0]
+      const visible = opening && (!completed || completed.index < opening.index) ? opening : completed
+      if (!(image instanceof ImageBitmap)) return visible
       if (!pending || !pending.page.width) {
         target += (index - target % count + count) % count
         if (loop) packet = Math.max(packet, target - index)
         for (const [time, frame] of frames) if (time < target) { frame.close(); frames.delete(time) }
         pump()
-        if (target === requested) return completed ?? opening
+        if (target === requested || target === opening?.index) return visible
         pending = { page: image, x, y, scale }
       }
       submit()
-      return completed ?? opening
+      return visible
     },
     paint(ctx: CanvasRenderingContext2D, result: { bitmap: ImageBitmap }) {
       ctx.drawImage(result.bitmap, 0, 0, ctx.canvas.width, ctx.canvas.height)

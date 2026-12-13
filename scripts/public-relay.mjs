@@ -42,6 +42,8 @@ export function createPublicRelay({ origin, port = 3067, publishToken = randomBy
     response.setHeader('Cache-Control', 'no-store')
     response.setHeader('X-Content-Type-Options', 'nosniff')
     const address = server.address()
+    // A final keep-alive request may arrive after close() detached the listener.
+    if (!address) { response.writeHead(503, { Connection: 'close' }).end(); return }
     if (request.headers.host !== `127.0.0.1:${address.port}`) { response.writeHead(403).end(); return }
     if (request.url === '/health' && request.method === 'GET') { response.writeHead(200).end('local public relay'); return }
     if (request.headers.origin !== origin) { response.writeHead(403).end(); return }

@@ -6,7 +6,7 @@ import type { SpritePagePixels } from '@/utils/spritePageCache'
 import type { AnimatedSpriteProps } from '../AnimatedSprite'
 
 const runtime = vi.hoisted(() => ({
-  hd: false, available: new Set<number>(), requests: [] as number[], repaint: () => {},
+  progress: 0, hd: false, available: new Set<number>(), requests: [] as number[], repaint: () => {},
   slots: [] as unknown[], cursor: 0, effects: [] as { callback: () => void | (() => void); dependencies?: unknown[] }[],
   now: 0, raf: new Map<number, FrameRequestCallback>(), nextRaf: 0, speed: 1, reduced: false,
   resources: new Map<string, SpritePagePixels>(), pending: new Map<string, { ready: Promise<SpritePagePixels>; resolve: (pixels: SpritePagePixels) => void; reject: (error: Error) => void }>(),
@@ -25,6 +25,7 @@ vi.mock('../../arkamon/nativeDetail', () => ({
     let last: { index: number } | undefined
     runtime.repaint = repaint
     return {
+      get progress() { return runtime.progress },
       rect: [0, 0, 200, 200], size: () => [400, 400], failed: false,
       frame: (index: number) => {
         runtime.requests.push(index)
@@ -83,7 +84,7 @@ function finishPage(index: number) {
   runtime.resources.set(pages[index].src, resource); runtime.pending.get(pages[index].src)?.resolve(resource)
 }
 beforeEach(() => {
-  runtime.hd = false; runtime.available.clear(); runtime.requests = []
+  runtime.progress = 0; runtime.hd = false; runtime.available.clear(); runtime.requests = []
   effects = []; runtime.slots = []; runtime.cursor = 0; runtime.now = 0; runtime.raf.clear(); runtime.nextRaf = 0; runtime.speed = 1; runtime.reduced = false
   runtime.resources.clear(); runtime.pending.clear(); runtime.released = []; runtime.prepared = []; runtime.delay.clear()
   context.clearRect.mockClear(); context.drawImage.mockClear(); canvas.dataset = {}; canvas.parentElement.dataset = {}
@@ -155,6 +156,18 @@ describe('paged native playback keeps source clocks and visible ownership', () =
     tick(5050)
     expect(canvas.dataset.spriteFrame).toBe('1')
     expect(canvas.dataset.spriteDetail).toBe('video')
+  })
+
+  it('keeps the sharp pose while the decoder is catching up across slow paint ticks', async () => {
+    await startHD()
+    for (let i = 1; i < 10; i++) {
+      runtime.progress++
+      tick(i * frameMs + 0.1)
+      expect(canvas.dataset.spriteDetail).toBe('video')
+    }
+    runtime.available.add(10)
+    tick(10 * frameMs + 0.1)
+    expect(canvas.dataset.spriteVideoFrame).toBe('10')
   })
 
   it('finishes at the original deadline even with a stalled HD worker', async () => {
