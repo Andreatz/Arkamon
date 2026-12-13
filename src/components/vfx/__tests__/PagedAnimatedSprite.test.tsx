@@ -56,7 +56,7 @@ const frameMs = 1000 / 24
 const context = { clearRect: vi.fn(), drawImage: vi.fn() }
 const canvas = { style: {}, dataset: {} as Record<string, string>, parentElement: { clientWidth: 1152, getBoundingClientRect: () => ({ width: 1152 }), dataset: {} as Record<string, string> }, getContext: () => context }
 let effects: { dependencies?: unknown[]; cleanup?: () => void }[] = []
-function render(properties: AnimatedSpriteProps & { pages: SpritePage[] } = props) {
+function render(properties: Parameters<typeof PagedAnimatedSprite>[0] = props) {
   runtime.cursor = 0; runtime.effects = []
   const element = PagedAnimatedSprite(properties)
   const child = element.props.children as ReactElement & { ref: { current: unknown } }
