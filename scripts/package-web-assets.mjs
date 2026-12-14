@@ -108,7 +108,7 @@ export async function packageWebAssets({ root, output, revision, requireComplete
   }
   const proof = { version: 1, mediaRevision: revision, manifestSha256: createHash('sha256').update(JSON.stringify(manifest)).digest('hex'), pendingFrontSpritesSha256,
     nativeClips: clips.length, nativeFrames: clips.reduce((sum, clip) => sum + clip.frameCount, 0),
-    mediaBase: `https://raw.githubusercontent.com/Andreatz/Arkamon-Beta/${revision}/public/`, localAssets: locals, externalAssets: records, sourceOnlyAssets: excluded }
+    mediaBase: `https://raw.githubusercontent.com/Andreatz/Arkamon/${revision}/public/`, localAssets: locals, externalAssets: records, sourceOnlyAssets: excluded }
   await fs.writeFile(path.join(output, 'media-release.json'), JSON.stringify(proof, null, 2))
   const built = await listFiles(output)
   let bytes = (await Promise.all(built.map(file => fs.stat(path.join(output, file))))).reduce((sum, stat) => sum + stat.size, 0)

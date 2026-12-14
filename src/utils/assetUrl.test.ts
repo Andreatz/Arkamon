@@ -5,26 +5,26 @@ const revision = 'a'.repeat(40)
 describe('immutable media distribution and local graphics', () => {
   it('keeps local UI, maps and native portraits under the Pages base', () => {
     for (const value of ['/ui/game/button.svg', '/maps/Mappa-Finale.jpg', '/sprites/arkamon/13/front/idle-poster.webp']) {
-      expect(resolveAssetUrl(value, '/Arkamon-Beta/', revision)).toBe('/Arkamon-Beta' + value)
+      expect(resolveAssetUrl(value, '/Arkamon/', revision)).toBe('/Arkamon' + value)
     }
   })
   it('pins heavy native, VFX and sound files to the same immutable revision', () => {
     for (const value of ['/sprites/arkamon-paged/13/front/attack/page-01.webp', '/vfx/moves/attack.webp', '/sounds/a #1/50%?.wav']) {
       const expected = value.slice(1).split('/').map(encodeURIComponent).join('/')
-      expect(resolveAssetUrl(value, '/Arkamon-Beta/', revision)).toBe(`https://raw.githubusercontent.com/Andreatz/Arkamon-Beta/${revision}/public/${expected}`)
+      expect(resolveAssetUrl(value, '/Arkamon/', revision)).toBe(`https://raw.githubusercontent.com/Andreatz/Arkamon/${revision}/public/${expected}`)
     }
   })
   it('keeps game portraits local and sends pending front sprites to the exact media pin using authored IDs', () => {
     const playable = [13, 500]
     for (const id of playable) {
-      expect(resolveAssetUrl(`/sprites/front_sprites/${id}.png`, '/Arkamon-Beta/', revision, undefined, false, playable))
-        .toBe(`/Arkamon-Beta/sprites/front_sprites/${id}.png`)
+      expect(resolveAssetUrl(`/sprites/front_sprites/${id}.png`, '/Arkamon/', revision, undefined, false, playable))
+        .toBe(`/Arkamon/sprites/front_sprites/${id}.png`)
     }
     for (const id of [1, 111, 150, 501]) {
-      expect(resolveAssetUrl(`/sprites/front_sprites/${id}.png`, '/Arkamon-Beta/', revision, undefined, false, playable))
-        .toBe(`https://raw.githubusercontent.com/Andreatz/Arkamon-Beta/${revision}/public/sprites/front_sprites/${id}.png`)
-      expect(resolveAssetUrl(`/sprites/front_sprites/${id}.png`, '/Arkamon-Beta/', undefined, undefined, false, playable))
-        .toBe(`/Arkamon-Beta/sprites/front_sprites/${id}.png`)
+      expect(resolveAssetUrl(`/sprites/front_sprites/${id}.png`, '/Arkamon/', revision, undefined, false, playable))
+        .toBe(`https://raw.githubusercontent.com/Andreatz/Arkamon/${revision}/public/sprites/front_sprites/${id}.png`)
+      expect(resolveAssetUrl(`/sprites/front_sprites/${id}.png`, '/Arkamon/', undefined, undefined, false, playable))
+        .toBe(`/Arkamon/sprites/front_sprites/${id}.png`)
     }
     expect(resolveAssetUrl('/sprites/front_sprites/150.png', '/', revision, 'https://media.example/release', false, playable))
       .toBe('https://media.example/release/sprites/front_sprites/150.png')

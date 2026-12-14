@@ -7,7 +7,7 @@ import details, { type DetailGeometry } from 'virtual:arkamon-detail'
 export function detailUrl(source: string, revision?: string) {
   const match = /^\/sprites\/arkamon\/(\d+)\/front\/(idle|attack|hit|ko|victory)\.webp$/.exec(source)
   if (!match) throw new Error('Invalid video source')
-  const root = revision ? `https://raw.githubusercontent.com/Andreatz/Arkamon-Beta/${revision}` : ''
+  const root = revision ? `https://raw.githubusercontent.com/Andreatz/Arkamon/${revision}` : ''
   return `${root}/animation-source/raw/${match[1]}/front/${match[2]}.mp4`
 }
 

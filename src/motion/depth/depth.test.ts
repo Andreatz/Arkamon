@@ -6,7 +6,7 @@ import { createParticles, seededRandom } from '../ambient/ambientParticleMath'
 
 describe('mappe di profondità', () => {
   it('riconosce il nome dello sfondo anche con base, query e codifica', () => {
-    expect(backgroundStem('/Arkamon-Beta/backgrounds/Percorso_1.webp?v=2')).toBe('Percorso_1')
+    expect(backgroundStem('/Arkamon/backgrounds/Percorso_1.webp?v=2')).toBe('Percorso_1')
     expect(backgroundStem('/backgrounds/laboratory.png')).toBe('laboratory')
     expect(backgroundStem('/sprites/front_sprites/1.png')).toBeNull()
   })
