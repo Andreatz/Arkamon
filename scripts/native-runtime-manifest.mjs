@@ -91,6 +91,8 @@ export function detailGeometry({ transform, key, source }) {
       pixel((y * zoom + offset[1]) * sharedScale + origin[1]) + viewport.top,
       pixel(w * (sharedScale * zoom)), pixel(h * (sharedScale * zoom))],
     screen: key.screenColour ?? 'green', hash: source.sha256,
+    // Green bodies on a green screen: the HD outline refines only the alpha.
+    ...(key.preserveGreenBody || key.preserveSaturatedGreenBody ? { keepBody: true } : {}),
   }
 }
 
