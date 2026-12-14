@@ -1,3 +1,4 @@
+import { desktopHd } from '@/utils/desktopHd'
 import { useGameStore } from '@/store/gameStore'
 import { useGamePreferences } from './gamePreferences'
 import './gameSettingsArtwork.css'
@@ -44,7 +45,9 @@ export function GameSettingsPanel() {
         <option value="normal">Normale</option><option value="large">Grande</option><option value="tv">Modalità TV (diretta e schermo lontano)</option>
       </select>
     </label>
-    <p className="text-sm text-slate-300">Standard usa i video HD per le animazioni ingrandite quando disponibili. Memoria ridotta usa i fotogrammi leggeri.</p>
+    <p className="text-sm text-slate-300">{desktopHd
+      ? 'Desktop HD · Animazioni locali. Memoria ridotta prepara meno fotogrammi alla volta e mantiene la stessa definizione.'
+      : 'Standard usa i video HD per le animazioni ingrandite quando disponibili. Memoria ridotta usa i fotogrammi leggeri.'}</p>
     <p className="text-sm text-slate-300">Le preferenze vengono ricordate su questo dispositivo. Dadi, turni e regole restano identici; il risultato del colpo viene mostrato prima del KO.</p>
   </section>
 }

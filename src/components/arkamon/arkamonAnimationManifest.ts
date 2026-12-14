@@ -1,3 +1,4 @@
+import layouts from 'virtual:desktop-hd'
 import type { SpriteSheetMeta } from '@/components/vfx/types'
 import { getNativeRuntimeClip } from './nativeRuntimePages'
 import type { SpritePage } from '@/components/vfx/spritePages'
@@ -291,8 +292,33 @@ export interface ResolvedArkamonAnimation {
   isIdleFallback: boolean
 }
 
+const hdAssets = new WeakMap<ArkamonAnimationAsset, ArkamonAnimationAsset>()
+
+function localAsset(asset: ArkamonAnimationAsset, layout: import('virtual:desktop-hd').HdLayout) {
+  const cached = hdAssets.get(asset)
+  if (cached) return cached
+  const [frameWidth, frameHeight, columns, capacity, left, top, w, h, cropWidth, cropHeight, dir] = layout
+  const pages = Array.from({ length: Math.ceil(asset.frameCount / capacity) }, (_, index) => {
+    const firstFrame = index * capacity
+    const frameCount = Math.min(capacity, asset.frameCount - firstFrame)
+    const rows = Math.ceil(frameCount / columns)
+    const width = columns * frameWidth, height = rows * frameHeight
+    return { src: `/${dir}/${index}.webp`, width, height, firstFrame, frameCount, rows, columns, decodedBytes: width * height * 4 }
+  })
+  // Preserve the artist's camera across different crops, including transparent padding.
+  const view = asset.viewport!
+  const scaleX = cropWidth / w, scaleY = cropHeight / h
+  const viewport = { width: view.width * scaleX, height: view.height * scaleY,
+    left: (view.left - left) * scaleX, top: (view.top - top) * scaleY }
+  const result = { ...asset, frameWidth, frameHeight, pages, viewport }
+  hdAssets.set(asset, result)
+  return result
+}
+
 /** Runtime pages are derived from the authoritative native atlas, never a second animation spec. */
 export function getArkamonRuntimeAsset(asset: ArkamonAnimationAsset): ArkamonAnimationAsset {
+  const layout = layouts?.[asset.src]
+  if (layout) return localAsset(asset, layout)
   const clip = getNativeRuntimeClip(asset.src)
   return clip && clip.frameWidth === asset.frameWidth && clip.frameHeight === asset.frameHeight
     && clip.frameCount === asset.frameCount && clip.fps === asset.fps

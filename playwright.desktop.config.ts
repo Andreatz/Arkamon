@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
-  testDir: './e2e-desktop', timeout: 120_000, workers: 1, retries: 0,
+  testDir: './e2e-desktop', testIgnore: '**/offline-hd.spec.ts', timeout: 120_000, workers: 1, retries: 0,
   expect: { timeout: 20_000 },
   reporter: [['list'], ['json', { outputFile: 'output/structural-2026-10-26/desktop-browser.json' }]],
   outputDir: 'output/structural-2026-10-26/desktop-browser',

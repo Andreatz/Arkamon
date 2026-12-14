@@ -1,0 +1,7 @@
+{
+  "build": {
+    "beforeBuildCommand": "node scripts/desktop/require-hd.mjs",
+    "frontendDist": "../dist-desktop-hd"
+  },
+  "bundle": { "resources": [] }
+}

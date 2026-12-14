@@ -1,3 +1,4 @@
+import { desktopHd } from '@/utils/desktopHd'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { getSpritePlaybackSample, releaseSpriteReactionGate, type AnimatedSpriteProps, type SpritePlaybackClock } from './AnimatedSprite'
 import { locateSpritePage, validateSpritePages, type SpritePage } from './spritePages'
@@ -129,7 +130,7 @@ export function PagedAnimatedSprite(props: AnimatedSpriteProps & { pages: readon
         // An unavailable page should use the existing procedural battle
         // fallback, not leave the turn frozen for the 15 s network timeout.
         clearTimeout(pageDeadline)
-        if (!pixels && detailSource && !loop && memoryMode !== 'low' && !reducedRef.current) {
+        if (!pixels && !loop && (localHD || detailSource && memoryMode !== 'low' && !reducedRef.current)) {
           pageDeadline = setTimeout(fail, 700)
         }
         const requestedPage = currentPage
@@ -142,15 +143,52 @@ export function PagedAnimatedSprite(props: AnimatedSpriteProps & { pages: readon
       }
       return located
     }
+    const localHD = desktopHd && pages[0].src.startsWith('/sprites/arkamon-hd/')
+    const holdLastPose = localHD && !loop && pages[0].src.includes('/ko/')
+    let predictedStep = 1, lastSample = 0
+    const warming = new Set<number>()
+    const warm = (index: number) => {
+      if (warming.has(index) || nativeSpritePageCache.ready(pages[index]) || warming.size >= 4) return
+      warming.add(index)
+      void nativeSpritePageCache.prepare(pages[index]).finally(() => warming.delete(index))
+    }
     const draw = (candidate: number) => {
-      const absolute = safeStart + candidate
+      let absolute = safeStart + candidate
+      // The clock owns impact and completion. A slow disk may cost a pose,
+      // but never extend the turn or block it on every page boundary.
+      if (localHD && started && painted && !pauseRef.current && !reducedRef.current && (!holdLastPose || candidate < count - 1)) {
+        const { pageIndex } = locateSpritePage(pages, absolute)
+        const delta = (candidate - lastSample + count) % count
+        if (delta) predictedStep = Math.min(12, delta)
+        lastSample = candidate
+        for (let i = 1; i <= 3; i++) {
+          const ahead = candidate + i * predictedStep
+          if (!loop && ahead >= count) break
+          warm(locateSpritePage(pages, safeStart + ahead % count).pageIndex)
+        }
+        if (!nativeSpritePageCache.ready(pages[pageIndex])) {
+          warm(pageIndex)
+          // Use the nearest complete page in this pass of the clip.
+          let previous = pageIndex - 1
+          while (previous >= 0 && !nativeSpritePageCache.ready(pages[previous])) previous--
+          if (previous < 0) return true
+          const page = pages[previous]
+          absolute = page.firstFrame + page.frameCount - 1
+          if (absolute < safeStart || (absolute <= painted.frame && painted.frame <= safeStart + candidate)) return true
+        }
+      }
       const located = ensurePage(absolute)
       if (!pixels) return false
       const next = (located.pageIndex + 1) % pages.length
       if (next !== nextPrepared && (loop || next > located.pageIndex) && !pauseRef.current && !reducedRef.current) {
         nextPrepared = next
-        // Only one next page is warmed; every renderer shares and evicts through the same budget.
-        void nativeSpritePageCache.prepare(pages[next])
+        const ahead = localHD && !started ? 3 : 1
+        for (let i = 1; i <= ahead && i < pages.length; i++) {
+          const upcoming = located.pageIndex + i
+          if (upcoming >= pages.length && !loop) break
+          if (localHD) warm(upcoming % pages.length)
+          else void nativeSpritePageCache.prepare(pages[upcoming % pages.length])
+        }
       }
       const detail = enhancement.current
       const now = performance.now()
@@ -190,11 +228,11 @@ export function PagedAnimatedSprite(props: AnimatedSpriteProps & { pages: readon
           context.drawImage(pixels.image, located.col * frameWidth, located.row * frameHeight, w, h, 0, 0, w, h)
         }
       } catch { fail(); return false }
-      frame = candidate
+      frame = absolute - safeStart
       painted = { frame: absolute, pixels, video }
       if (fresh) canvas.dataset.spriteVideoFrame = String(fresh.index % totalFrames)
       else delete canvas.dataset.spriteVideoFrame
-      canvas.dataset.spriteDetail = fresh ? 'video' : 'page'
+      canvas.dataset.spriteDetail = fresh ? 'video' : localHD ? 'local-hd' : 'page'
       canvas.dataset.spriteDrawSource = pixels.kind
       canvas.dataset.spriteDrawSrc = located.page.src
       canvas.dataset.spriteDrawMs = (performance.now() - startedAt).toFixed(2)

@@ -5,7 +5,7 @@ import path from 'node:path'
 // This test server serves the exact desktop output with the configured policy.
 // It is not bundled, is loopback-only, and never handles a real user profile.
 const root = path.resolve(process.argv[2] ?? 'dist-desktop')
-const resourceRoot = path.resolve('dist-desktop-resources')
+const resourceRoot = path.resolve(process.argv[3] ?? 'dist-desktop-resources')
 const port = Number(process.env.ARKAMON_DESKTOP_TEST_PORT ?? 3019)
 const config = JSON.parse(await readFile(new URL('../src-tauri/tauri.conf.json', import.meta.url), 'utf8'))
 const csp = Object.entries(config.app.security.csp).map(([key, value]) => `${key} ${Array.isArray(value) ? value.join(' ') : value}`).join('; ')

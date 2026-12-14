@@ -1,0 +1,121 @@
+name: Desktop HD
+on:
+  workflow_dispatch:
+  push:
+    branches: [build/desktop-hd]
+permissions:
+  contents: read
+concurrency:
+  group: desktop-hd-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  convert:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - name: Select up to 13 species
+        id: species
+        shell: bash
+        run: |
+          first=$((1 + 13 * ${{ matrix.group }}))
+          last=$((first + 12))
+          if ((last > 206)); then last=206; fi
+          echo "ids=$(seq -s ' ' "$first" "$last")" >> "$GITHUB_OUTPUT"
+          {
+            echo 'paths<<END'
+            for i in $(seq "$first" "$last"); do
+              echo "/animation-source/raw/$i/front/*.mp4"
+              echo "/public/sprites/arkamon/$i/front/*.metadata.json"
+              echo "/public/sprites/arkamon-paged/$i/front/"
+            done
+            echo END
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package*.json
+            /.npmrc
+            /scripts/
+            /src/data/arkamon-paged.json
+            ${{ steps.species.outputs.paths }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: node scripts/desktop/hd.mjs ${{ steps.species.outputs.ids }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hd-pages-${{ matrix.group }}
+          path: output/desktop-hd/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  install:
+    needs: convert
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    steps:
+      - if: runner.os == 'Windows'
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /src/
+            /src-tauri/
+            /scripts/
+            /e2e-desktop/
+            /public/
+            !/public/sprites/arkamon-paged/
+            !/public/sprites/arkamon/
+            /public/sprites/arkamon/*/front/*.metadata.json
+            /public/sprites/arkamon/*/front/idle-poster.webp
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node --test scripts/desktop/check-hd.mjs
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || 'x86_64-pc-windows-msvc' }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hd-pages-*
+          merge-multiple: true
+          path: output/desktop-hd
+      - run: npm run build:desktop-hd
+      - run: npx playwright install chromium
+      - run: npm run test:desktop-hd
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y }
+          ./scripts/desktop/windows-hd.ps1
+      - if: runner.os == 'macOS'
+        run: bash scripts/desktop/macos-hd.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arkamon-HD-${{ runner.os }}
+          path: output/installers-hd/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
