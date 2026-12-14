@@ -38,4 +38,6 @@ Gli installer compaiono in `output/installers-hd`. La cache di conversione è in
 
 ## Prova per la diretta
 
+Nelle battaglie HD il fondale conserva l’immagine originale e i movimenti di camera. Il gioco evita la deformazione continua dello sfondo in WebGL per lasciare più tempo alle animazioni degli Arkamon.
+
 Verificare il passaggio da attesa ad attacco, la reazione all'impatto, il KO e il cambio avversario. Provare sia 1× sia 2× alla risoluzione della diretta, anche con OBS in registrazione e le quattro videocamere attive. I test automatizzati controllano caricamento, risoluzione e avanzamento del turno. Il numero di pose osservate nel test dipende dalla macchina e non garantisce il frame rate in diretta.
