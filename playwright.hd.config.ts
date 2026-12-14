@@ -3,7 +3,7 @@ import desktop from './playwright.desktop.config'
 
 export default defineConfig({ ...desktop,
   // Avoid recording the whole 2K canvas during frame sampling on software renderers.
-  use: { ...desktop.use, trace: 'off' },
+  use: { ...desktop.use, trace: 'off', launchOptions: { args: ['--disable-gpu'] } },
   testIgnore: [], testMatch: '**/offline-hd.spec.ts',
   reporter: 'list', outputDir: 'output/desktop-hd-tests',
   webServer: {
