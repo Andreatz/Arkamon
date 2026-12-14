@@ -46,3 +46,6 @@ dist-desktop-resources/
 # Cache Python generata dagli strumenti locali
 __pycache__/
 *.py[cod]
+
+/dist-desktop-hd/
+/dist-desktop-hd-resources/

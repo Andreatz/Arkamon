@@ -1,5 +1,12 @@
 /// <reference types="vite/client" />
 
+declare module 'virtual:desktop-hd' {
+  export type HdLayout = [width: number, height: number, columns: number, capacity: number,
+    left: number, top: number, logicalWidth: number, logicalHeight: number, cropWidth: number, cropHeight: number, dir: string]
+  const layouts: Record<string, HdLayout | undefined> | null
+  export default layouts
+}
+
 interface ImportMetaEnv {
   /** Tiny generated build constant; the full game and asset catalogs stay out of assetUrl. */
   readonly VITE_LOCAL_FRONT_SPRITE_IDS: readonly number[]

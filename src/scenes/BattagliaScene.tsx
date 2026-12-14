@@ -293,7 +293,7 @@ export function BattagliaScene() {
   const [azioneInCorso, setAzioneInCorso] = useState(false)
   const [supremaSide, setSupremaSide] = useState<'A' | 'B' | null>(null)
   const [bagOpen, setBagOpen] = useState(false)
-  const assetReadiness = useBattleAssetReadiness([pkmnA?.specieId ?? 1, pkmnB?.specieId ?? 13], [...squadraA, ...squadraB].map(pokemon => pokemon.specieId))
+  const assetReadiness = useBattleAssetReadiness(pkmnA && pkmnB ? [pkmnA.specieId, pkmnB.specieId] : [], [...squadraA, ...squadraB].map(pokemon => pokemon.specieId))
   const battleLayout = useResolvedBattleLayout(bagOpen ? 'bag' : diceRoll ? 'dice' : previewView)
   // Spazio simmetrico disponibile intorno al centro del riquadro, anche nei layout personalizzati.
   const { x, w } = battleLayout.infoBox

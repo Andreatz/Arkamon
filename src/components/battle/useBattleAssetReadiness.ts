@@ -1,5 +1,7 @@
+import { desktopHd } from '@/utils/desktopHd'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { getPokemon, getMossa } from '@/data'
+import { prepareArkamonAnimationPlayback } from '../arkamon/preloadArkamonAnimations'
 import { getArkamonAnimationAsset } from '@/components/arkamon/arkamonAnimationManifest'
 import { useGameMotionPreferences, useGamePreferences } from '@/settings/gamePreferences'
 import { getPreparedImageStats, setPreparedImageBudget } from '@/utils/prepareImageAsset'
@@ -17,7 +19,15 @@ export function useBattleAssetReadiness(active: readonly number[], reserves: rea
   const { reducedMotion } = useGameMotionPreferences()
   const opponent = active[1]
   useLayoutEffect(() => {
-    if (!opponent || reducedMotion || memory === 'low' || typeof VideoDecoder === 'undefined') return
+    if (!opponent || reducedMotion) return
+    if (desktopHd) {
+      if (memory !== 'low') {
+        void prepareArkamonAnimationPlayback(opponent, 'front', 'attack')
+        void prepareArkamonAnimationPlayback(opponent, 'front', 'hit')
+      }
+      return
+    }
+    if (memory === 'low' || typeof VideoDecoder === 'undefined') return
     const request = new AbortController()
     // Warm the active opponent only. No turn ever awaits these downloads.
     void import('../arkamon/nativeDetail').then(async ({ prepareDetail }) => {

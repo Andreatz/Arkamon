@@ -1,3 +1,4 @@
+import { desktopHd } from '@/utils/desktopHd'
 import type { SpritePage } from '@/components/vfx/spritePages'
 import { assetUrl } from './assetUrl'
 
@@ -91,6 +92,7 @@ export function createSpritePageCache(loader: PageLoader, initialBudget = 64 * M
   }
   return {
     acquire,
+    ready(page: SpritePage) { return entries.get(assetUrl(page.src))?.status === 'ready' },
     async prepare(page: SpritePage) { const lease = acquire(page); try { await lease.ready } catch { /* The renderer owns its visible fallback. */ } finally { lease.release() } },
     setBudget(next: number) { budget = next; evict(0); pump() },
     stats() { return { budgetBytes: budget, decodedBytes: bytes, peakDecodedBytes: peakBytes, activeDecodes, peakDecodes, entries: entries.size, leasedPages: [...entries.values()].filter(entry => entry.references > 0).length } },
@@ -139,5 +141,6 @@ export const nativeSpritePageCache = createSpritePageCache(decodeNativePage)
 export type GraphicsMemoryMode = 'auto' | 'full' | 'low'
 /** 7 dicembre 2026: il gioco è solo per computer; il budget ridotto dipende dalla memoria del dispositivo, non dallo schermo. */
 export function getNativeSpriteBudget(mode: GraphicsMemoryMode = 'auto', memory = typeof navigator === 'undefined' ? undefined : (navigator as Navigator & { deviceMemory?: number }).deviceMemory) {
+  if (desktopHd) return (mode === 'low' ? 64 : mode === 'auto' && memory !== undefined && memory <= 4 ? 128 : 256) * MIB
   return mode === 'low' || mode === 'auto' && memory !== undefined && memory <= 4 ? 32 * MIB : 64 * MIB
 }

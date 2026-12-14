@@ -1,4 +1,6 @@
 import { defineConfig, type ConfigEnv, type UserConfig } from 'vite'
+// @ts-expect-error The same packaging utility runs from Node.
+import { desktopHdPlugin } from './scripts/desktop/hd-package.mjs'
 import react from '@vitejs/plugin-react'
 import { compactMapsPlugin } from './scripts/pack-local-maps'
 import path from 'path'
@@ -13,11 +15,12 @@ import { separateDesktopResources } from './scripts/separate-desktop-resources.m
 // Cambia base se pubblichi su GitHub Pages sotto /Arkamon-Beta/.
 // Il workflow .github/workflows/ci.yml setta GITHUB_PAGES=true al build.
 export function createGameConfig({ command, mode }: ConfigEnv): UserConfig {
-  const web = process.env.GITHUB_PAGES === 'true' && mode !== 'desktop'
-  const bounded = command === 'build'
+  const hd = mode === 'desktop-hd' || mode === 'desktop-hd-sample'
+  const web = !hd && process.env.GITHUB_PAGES === 'true' && mode !== 'desktop'
+  const bounded = command === 'build' && !hd
   const mediaRevision = bounded ? assertPinnedMediaRevision(process.env.VITE_MEDIA_REVISION ?? mediaRelease.revision, mediaRelease) : ''
   return {
-  plugins: [react(), compactMapsPlugin(), nativeRuntimeManifestPlugin(__dirname), ...(bounded ? [webAssetsPlugin(__dirname, mediaRevision, mode === 'desktop'
+  plugins: [react(), desktopHdPlugin(__dirname, hd, mode === 'desktop-hd-sample'), compactMapsPlugin(), nativeRuntimeManifestPlugin(__dirname), ...(bounded ? [webAssetsPlugin(__dirname, mediaRevision, mode === 'desktop'
     ? (output: string) => separateDesktopResources({ output, resources: path.resolve(__dirname, 'dist-desktop-resources'), alreadySeparated: true }) : undefined,
     mode === 'desktop' ? path.resolve(__dirname, 'dist-desktop-resources') : undefined,
     // Il tetto di 900 MiB vale per GitHub Pages; l'installer Windows porta le risorse locali senza quel limite.
@@ -49,7 +52,7 @@ export function createGameConfig({ command, mode }: ConfigEnv): UserConfig {
     // are retained in the repository and never embedded in the executable.
     copyPublicDir: false,
     manifest: true,
-    ...(mode === 'desktop' ? { outDir: 'dist-desktop' } : {}),
+    ...(hd ? { outDir: 'dist-desktop-hd' } : mode === 'desktop' ? { outDir: 'dist-desktop' } : {}),
     chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {

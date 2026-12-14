@@ -1,3 +1,4 @@
+import { desktopHd } from '@/utils/desktopHd'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   motion,
@@ -440,7 +441,8 @@ function AnimatedArkamonVisual({
   }, [dedicatedOneShot, run.completed, run.animation, holdReactionUntilImpact, playbackPaused, reduceMotion, sheetFailed, clipDurationMs, animated.releaseFrame, animated.fps, speed, onClipComplete, onClipStart, onReleaseCue])
 
   const viewport = animated.viewport ?? { width: animated.width, height: animated.height, left: 0, top: 0 }
-  const aspect = viewport.width / viewport.height
+  const aspect = desktopHd && currentAsset?.viewport
+    ? currentAsset.viewport.width / currentAsset.viewport.height : viewport.width / viewport.height
   const paused = playbackPaused || !animationEnabled || reduceMotion || (run.animation === 'ko' && resolved.isIdleFallback)
   const useProcedural = sheetFailed || resolved.isIdleFallback
   const folder = spriteFolder(speciesId, side)
@@ -509,7 +511,7 @@ function AnimatedArkamonVisual({
         <AnimatedSprite
           src={assetUrl(animated.src)}
           pages={animated.pages}
-          detailSource={side === 'front' && reviewFrame === undefined ? animated.src : undefined}
+          detailSource={!desktopHd && side === 'front' && reviewFrame === undefined ? animated.src : undefined}
           renderMode="canvas"
           frameWidth={animated.frameWidth}
           frameHeight={animated.frameHeight}

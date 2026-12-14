@@ -20,7 +20,7 @@ fn resource_path(root: &Path, request: &str) -> Option<PathBuf> {
     if relative.is_empty() || relative.contains('\\') || relative.contains(':') || relative.chars().any(|c| c.is_control())
         || relative.split('/').any(|part| part.is_empty() || part == "." || part == "..") { return None; }
     let first = relative.split('/').next()?;
-    if !["ui", "maps", "backgrounds", "assets", "sprites", "audio", "audio-lab"].contains(&first) { return None; }
+    if !["ui", "maps", "backgrounds", "assets", "sprites", "audio", "audio-lab", "vfx", "sounds"].contains(&first) { return None; }
     let canonical_root = root.canonicalize().ok()?;
     let target = root.join(relative).canonicalize().ok()?;
     if !target.starts_with(canonical_root) || !target.is_file() { return None; }
