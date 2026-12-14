@@ -6,5 +6,5 @@ npx.cmd --no-install tauri build --config src-tauri/tauri.hd.conf.json --no-bund
 if ($LASTEXITCODE) { throw 'Compilazione Windows fallita' }
 $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
 if (!(Test-Path $compiler)) { $compiler = (Get-Command ISCC.exe).Source }
-& $compiler scripts/desktop/windows-hd.iss
+& $compiler /Q scripts/desktop/windows-hd.iss
 if ($LASTEXITCODE) { throw 'Creazione installer HD fallita' }

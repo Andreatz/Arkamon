@@ -1,11 +1,11 @@
 import { desktopHd } from '@/utils/desktopHd'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { getPokemon, getMossa } from '@/data'
-import { prepareArkamonAnimationPlayback } from '../arkamon/preloadArkamonAnimations'
+import { holdOpponentAttack, prepareArkamonAnimationPlayback } from '../arkamon/preloadArkamonAnimations'
 import { getArkamonAnimationAsset } from '@/components/arkamon/arkamonAnimationManifest'
 import { useGameMotionPreferences, useGamePreferences } from '@/settings/gamePreferences'
 import { getPreparedImageStats, setPreparedImageBudget } from '@/utils/prepareImageAsset'
-import { nativeSpritePageCache } from '@/utils/spritePageCache'
+import { getNativeSpriteBudget, nativeSpritePageCache } from '@/utils/spritePageCache'
 import { prepareMoveVfxPlayback, preloadMoveVfxForPokemon } from '@/components/vfx/preloadVfxAssets'
 
 export function getBattleReadinessPlan(active: readonly number[], reserves: readonly number[]) {
@@ -21,9 +21,10 @@ export function useBattleAssetReadiness(active: readonly number[], reserves: rea
   useLayoutEffect(() => {
     if (!opponent || reducedMotion) return
     if (desktopHd) {
+      nativeSpritePageCache.setBudget(getNativeSpriteBudget(memory))
       if (memory !== 'low') {
-        void prepareArkamonAnimationPlayback(opponent, 'front', 'attack')
         void prepareArkamonAnimationPlayback(opponent, 'front', 'hit')
+        return holdOpponentAttack(opponent)
       }
       return
     }

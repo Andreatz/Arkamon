@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSpritePageCache, getNativeSpriteBudget, type SpritePagePixels } from './spritePageCache'
 import type { SpritePage } from '@/components/vfx/spritePages'
+import { holdAttackPages } from '@/components/arkamon/preloadArkamonAnimations'
 
 const mib = 1024 * 1024
 const page = (id: string, bytes = 12 * mib): SpritePage => ({ src: `/page-${id}.webp`, firstFrame: 0, frameCount: 6, columns: 3, rows: 2, width: 1536, height: 1024, decodedBytes: bytes })
@@ -8,6 +9,23 @@ const pixels = (): SpritePagePixels => ({ image: {} as CanvasImageSource, kind: 
 afterEach(() => vi.useRealTimers())
 
 describe('shared native page ownership and memory', () => {
+  it('holds spaced attack poses through idle and releases them on an opponent change', async () => {
+    vi.useFakeTimers()
+    const cache = createSpritePageCache(async () => pixels(), 256 * mib)
+    const attack = Array.from({ length: 48 }, (_, index) => page(String(index), 16 * mib))
+    const stop = holdAttackPages(attack, cache)
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(cache.stats().leasedPages).toBe(10)
+    expect(cache.stats().decodedBytes).toBe(160 * mib)
+    for (let i = 0; i < 10; i++) expect(cache.ready(attack[Math.floor(i * 4.8)])).toBe(true)
+    stop()
+    await vi.advanceTimersByTimeAsync(3100)
+    expect(cache.stats().decodedBytes).toBe(0)
+    cache.setBudget(64 * mib)
+    holdAttackPages(attack, cache)()
+    expect(cache.stats().entries).toBe(0)
+  })
+
   it('shares the same decoded page across preloading and multiple renderers without bitmap duplication', async () => {
     const resource = pixels(), decode = vi.fn().mockResolvedValue(resource)
     const cache = createSpritePageCache(decode, 32 * mib)
