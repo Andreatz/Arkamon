@@ -6,11 +6,13 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { detailGeometry } from '../native-runtime-manifest.mjs'
+import { refineEdges } from '../arkamon-edge-refine.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const sha = data => createHash('sha256').update(data).digest('hex')
 const read = async file => JSON.parse(await fs.readFile(file, 'utf8'))
-const version = 1
+// 2: contorni HD (scripts/arkamon-edge-refine.mjs), 14 dicembre 2026.
+const version = 2
 
 // Same colour rules as nativeDetail, applied once at packaging time.
 // The authored matte retains transparent glows, outlines and spill repairs.
@@ -116,10 +118,13 @@ async function convert(item, output) {
       if (sha(bytes) !== page.sha256) throw new Error('Wrong matte: ' + page.src)
       matte = await sharp(bytes).ensureAlpha().raw().toBuffer()
     }
-    const pixels = await sharp(matte, { raw: { width: page.width, height: page.height, channels: 4 } })
+    const low = await sharp(matte, { raw: { width: page.width, height: page.height, channels: 4 } })
       .extract({ left: left + (local % page.columns) * clip.frameWidth, top: top + Math.floor(local / page.columns) * clip.frameHeight,
-        width: sw, height: sh }).resize(w, h, { fit: 'fill' }).raw().toBuffer()
+        width: sw, height: sh }).raw().toBuffer()
+    const pixels = await sharp(low, { raw: { width: sw, height: sh, channels: 4 } }).resize(w, h, { fit: 'fill' }).raw().toBuffer()
     composite(pixels, rgb, geometry.screen)
+    refineEdges({ base: pixels, video: rgb, low, width: w, height: h, lowWidth: sw, lowHeight: sh,
+      screen: geometry.screen, keepBody: geometry.keepBody })
     const cell = index % capacity
     if (cell === 0) {
       rows = Math.ceil(Math.min(capacity, clip.frameCount - index) / columns)

@@ -20,7 +20,8 @@ export async function readPlanes(frame: VideoFrame): Promise<Planes> {
     step: planar ? 1 : 2, bt709: frame.colorSpace.matrix === 'bt709' }
 }
 
-/** Sample the original luma bilinearly. Keep the existing alpha, keyed edges and
+/** Software path, without the HD outline of detailGpu.ts (too slow per frame on the CPU).
+ * Sample the original luma bilinearly. Keep the existing alpha, keyed edges and
  * translucent glows, and reject chroma spill without neutralising green characters. */
 export function restoreDetail(base: ImageData, frame: Planes, geometry: DetailGeometry) {
   const { data, width, height } = base

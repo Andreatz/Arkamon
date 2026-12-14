@@ -30,6 +30,8 @@ declare module 'virtual:arkamon-detail' {
     rect: [number, number, number, number]
     screen: 'green' | 'blue' | 'magenta'
     hash: string
+    /** Green body on a green screen: refine the outline alpha, keep the matte colour. */
+    keepBody?: boolean
   }
   const clips: Record<string, DetailGeometry | undefined>
   export default clips
