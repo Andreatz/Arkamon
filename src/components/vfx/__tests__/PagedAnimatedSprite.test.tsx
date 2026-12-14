@@ -6,7 +6,7 @@ import type { SpritePagePixels } from '@/utils/spritePageCache'
 import type { AnimatedSpriteProps } from '../AnimatedSprite'
 
 const runtime = vi.hoisted(() => ({
-  progress: 0, hd: false, available: new Set<number>(), requests: [] as number[], repaint: () => {},
+  local: false, progress: 0, hd: false, available: new Set<number>(), requests: [] as number[], repaint: () => {},
   slots: [] as unknown[], cursor: 0, effects: [] as { callback: () => void | (() => void); dependencies?: unknown[] }[],
   now: 0, raf: new Map<number, FrameRequestCallback>(), nextRaf: 0, speed: 1, reduced: false,
   resources: new Map<string, SpritePagePixels>(), pending: new Map<string, { ready: Promise<SpritePagePixels>; resolve: (pixels: SpritePagePixels) => void; reject: (error: Error) => void }>(),
@@ -19,6 +19,7 @@ vi.mock('react', async importOriginal => ({
   useLayoutEffect: (callback: () => void | (() => void), dependencies?: unknown[]) => runtime.effects.push({ callback, dependencies }),
   useId: () => 'paged-test',
 }))
+vi.mock('@/utils/desktopHd', () => ({ get desktopHd() { return runtime.local } }))
 vi.mock('@/settings/gamePreferences', () => ({ useGamePreferences: () => runtime.hd ? 'full' : 'low', useGameMotionPreferences: () => ({ speed: runtime.speed, reducedMotion: runtime.reduced }) }))
 vi.mock('../../arkamon/nativeDetail', () => ({
   openDetail: async (_: string, _count: number, _loop: boolean, _signal: AbortSignal, repaint: () => void) => {
@@ -39,6 +40,7 @@ vi.mock('../../arkamon/nativeDetail', () => ({
 vi.mock('@/utils/spritePageCache', () => ({
   getNativeSpriteBudget: () => 32 * 1024 * 1024,
   nativeSpritePageCache: {
+    ready: (page: SpritePage) => runtime.resources.has(page.src),
     setBudget: vi.fn(), stats: () => ({ decodedBytes: 24 * 1024 * 1024, budgetBytes: 32 * 1024 * 1024 }),
     acquire: (page: SpritePage) => {
       const loaded = runtime.resources.get(page.src)
@@ -84,7 +86,7 @@ function finishPage(index: number) {
   runtime.resources.set(pages[index].src, resource); runtime.pending.get(pages[index].src)?.resolve(resource)
 }
 beforeEach(() => {
-  runtime.progress = 0; runtime.hd = false; runtime.available.clear(); runtime.requests = []
+  runtime.local = false; runtime.progress = 0; runtime.hd = false; runtime.available.clear(); runtime.requests = []
   effects = []; runtime.slots = []; runtime.cursor = 0; runtime.now = 0; runtime.raf.clear(); runtime.nextRaf = 0; runtime.speed = 1; runtime.reduced = false
   runtime.resources.clear(); runtime.pending.clear(); runtime.released = []; runtime.prepared = []; runtime.delay.clear()
   context.clearRect.mockClear(); context.drawImage.mockClear(); canvas.dataset = {}; canvas.parentElement.dataset = {}
@@ -95,6 +97,30 @@ beforeEach(() => {
 afterEach(() => { effects.forEach(effect => effect.cleanup?.()); vi.unstubAllGlobals(); vi.useRealTimers() })
 
 describe('paged native playback keeps source clocks and visible ownership', () => {
+  it('keeps the original impact and end times when desktop pages are late at 2×', async () => {
+    runtime.local = true
+    runtime.speed = 2
+    const onCue = vi.fn(), onComplete = vi.fn()
+    const hd = pages.map((p, i) => ({ ...p, src: `/sprites/arkamon-hd/54/attack/key/${i}.webp` }))
+    for (const page of hd.slice(1)) runtime.delay.add(page.src)
+    runtime.resources.set(hd[0].src, { image: {} as CanvasImageSource, kind: 'bitmap', dispose: vi.fn() })
+    render({ ...props, pages: hd, cueFrame: 48, onCue, onComplete })
+    await flush()
+    tick(0)
+    expect(canvas.dataset.spriteDetail).toBe('local-hd')
+    tick(999)
+    expect(onCue).not.toHaveBeenCalled()
+    tick(1001)
+    expect(onCue).toHaveBeenCalledOnce()
+    expect(onComplete).not.toHaveBeenCalled()
+    runtime.resources.set(hd[6].src, { image: {} as CanvasImageSource, kind: 'bitmap', dispose: vi.fn() })
+    tick(1521)
+    expect(canvas.dataset.spritePage).toBe('6')
+    tick(2001)
+    expect(onCue).toHaveBeenCalledOnce()
+    expect(onComplete).toHaveBeenCalledOnce()
+  })
+
   async function startHD(overrides: Partial<AnimatedSpriteProps> = {}) {
     runtime.hd = true
     vi.stubGlobal('VideoDecoder', class {})
