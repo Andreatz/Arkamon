@@ -3,7 +3,7 @@ import { assetUrl } from '@/utils/assetUrl'
 
 const AVAILABLE = new Set<string>(manifest.maps)
 
-/** Nome base di uno sfondo (`/Arkamon-Beta/backgrounds/Percorso_1.webp?v=2` → `route_1`). */
+/** Nome base di uno sfondo (`/Arkamon/backgrounds/Percorso_1.webp?v=2` → `route_1`). */
 export function backgroundStem(url: string): string | null {
   const path = url.split(/[?#]/)[0]
   const match = /\/backgrounds\/([^/]+)\.(?:png|jpe?g|webp)$/i.exec(path)

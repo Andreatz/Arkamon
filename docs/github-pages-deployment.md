@@ -14,29 +14,29 @@ Prima di questa separazione il controllo del budget di avvio, già superato su `
 
 Il sigillo `web` (`release-verification.json` con `"scope": "web"`) contiene i rapporti unit, browser e compilato; non supera mai una verifica `full`, che richiede anche il rapporto nativo compilato.
 
-Il vecchio comando locale `npm run deploy` e la dipendenza `gh-pages` sono stati rimossi: compilavano con base `/` e pubblicavano su un branch separato, mentre questo progetto usa la base `/Arkamon-Beta/` e la sorgente GitHub Actions. La pubblicazione continua ad avvenire con un push su `main` o avviando manualmente il workflow **CI**. Una build locale o una PR aperta non pubblica automaticamente il gioco.
+Il vecchio comando locale `npm run deploy` e la dipendenza `gh-pages` sono stati rimossi: compilavano con base `/` e pubblicavano su un branch separato, mentre questo progetto usa la base `/Arkamon/` e la sorgente GitHub Actions. La pubblicazione continua ad avvenire con un push su `main` o avviando manualmente il workflow **CI**. Una build locale o una PR aperta non pubblica automaticamente il gioco.
 
 L'audit del 12 ottobre 2026 misura circa 3,733 GiB nella cartella pubblica, copiata integralmente in `dist`. Questo supera il limite documentato di 1 GB del sito Pages: il successo della compilazione non certifica che il pacchetto rientri nella quota. La riduzione del pacchetto e la distribuzione separata degli asset restano un lavoro dedicato; vedere [audit del progetto](project-audit-2026-10-12.md).
 
 In **Settings → Pages → Build and deployment → Source**, selezionare **GitHub Actions**. L’API del repository deve riportare `build_type: workflow`.
 
-Il workflow imposta `GITHUB_PAGES=true`, genera il sito in `dist/` con base `/Arkamon-Beta/` e carica esclusivamente quella cartella. Il file `public/.nojekyll`, copiato da Vite in `dist/.nojekyll`, conserva il risultato come sito statico.
+Il workflow imposta `GITHUB_PAGES=true`, genera il sito in `dist/` con base `/Arkamon/` e carica esclusivamente quella cartella. Il file `public/.nojekyll`, copiato da Vite in `dist/.nojekyll`, conserva il risultato come sito statico.
 
 Non selezionare la radice di `main` come sorgente di pubblicazione: contiene codice React/TypeScript e documentazione, non il gioco compilato. La build Jekyll automatica può interpretare i doppi delimitatori del JSX negli esempi Markdown come sintassi Liquid. Non è necessario alterare gli esempi di codice per pubblicare il gioco.
 
 ## Verificare la configurazione
 
 ```powershell
-gh api repos/Andreatz/Arkamon-Beta/pages --jq .build_type
+gh api repos/Andreatz/Arkamon/pages --jq .build_type
 ```
 
 Il risultato atteso è `workflow`. Per ripristinare la sorgente corretta, con un account che può gestire GitHub Pages:
 
 ```powershell
-gh api --method PUT repos/Andreatz/Arkamon-Beta/pages -f build_type=workflow
+gh api --method PUT repos/Andreatz/Arkamon/pages -f build_type=workflow
 ```
 
-L’URL del gioco è `https://andreatz.github.io/Arkamon-Beta/`. Verificare il job `deploy` del workflow **CI** e l’apertura effettiva del gioco; l’eventuale vecchio run **pages-build-deployment** fallito rimane nello storico.
+L’URL del gioco è `https://andreatz.github.io/Arkamon/`. Verificare il job `deploy` del workflow **CI** e l’apertura effettiva del gioco; l’eventuale vecchio run **pages-build-deployment** fallito rimane nello storico.
 
 La cartella `docs/ui-previews/` conserva anteprime grafiche autonome e pacchetti consultabili nel repository; il workflow del gioco pubblica `dist/`.
 

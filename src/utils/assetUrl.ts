@@ -3,7 +3,7 @@
  * configurata in vite.config.ts.
  *
  * In dev `import.meta.env.BASE_URL = '/'`.
- * In build con `GITHUB_PAGES=true` diventa `'/Arkamon-Beta/'`.
+ * In build con `GITHUB_PAGES=true` diventa `'/Arkamon/'`.
  *
  * Vite riscrive automaticamente solo gli asset importati staticamente; per i
  * path costruiti a runtime (es. ``/sprites/${id}.png``) bisogna prefissare
@@ -23,7 +23,7 @@ export function resolveAssetUrl(value: string, base: string, mediaRevision?: str
   const heavy = pendingFront || /^(sprites\/arkamon-paged\/|sounds\/|vfx\/)/.test(clean)
   const encoded = clean.split('/').map(part => encodeURIComponent(part)).join('/')
   if (heavy && (mediaBase || mediaRevision)) {
-    const origin = mediaBase || `https://raw.githubusercontent.com/Andreatz/Arkamon-Beta/${mediaRevision}/public/`
+    const origin = mediaBase || `https://raw.githubusercontent.com/Andreatz/Arkamon/${mediaRevision}/public/`
     const url = new URL(origin)
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) throw new Error('Invalid media origin')
     return `${url.href.endsWith('/') ? url.href : url.href + '/'}${encoded}`

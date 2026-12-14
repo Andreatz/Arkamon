@@ -4,7 +4,7 @@ import { assetUrl } from '@/utils/assetUrl'
  * Mapping: nome del luogo (chiave dei MAPPE) → path del background asset.
  * I file vivono in public/backgrounds/. I path nelle costanti sotto sono relativi
  * alla root del dominio; `getBackground()` e gli `export` finali li passano per
- * `assetUrl()` per rispettare la `base` di Vite (`/` in dev, `/Arkamon-Beta/` su GH Pages).
+ * `assetUrl()` per rispettare la `base` di Vite (`/` in dev, `/Arkamon/` su GH Pages).
  */
 const MAP_BG: Record<string, string> = {
   // 10 dicembre 2026: sfondi nuovi dell'utente (8K in `data-source/backgrounds-8k`, WebP 1920 px da

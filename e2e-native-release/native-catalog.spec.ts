@@ -25,7 +25,7 @@ export async function verifyLocalProductionMedia(page: Page, testInfo: TestInfo)
   expect(proof.manifestSha256).toBe(pin.manifestSha256)
   expect(proof.nativeClips).toBe(Object.keys(manifest.clips).length)
   expect(proof.nativeFrames).toBe(Object.values(manifest.clips).reduce((sum, clip) => sum + clip.frameCount, 0))
-  const origin = new URL(`https://raw.githubusercontent.com/Andreatz/Arkamon-Beta/${pin.revision}/public/`)
+  const origin = new URL(`https://raw.githubusercontent.com/Andreatz/Arkamon/${pin.revision}/public/`)
   expect(proof.mediaBase).toBe(origin.href)
   // Computed once per worker from the unchanged production package. The seal
   // recomputes this digest and rejects reports from a different build.

@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { splashGeometry } from '../e2e/helpers/splashGeometry.ts'
 import { usesApprovedSplashComposition } from '../e2e/helpers/splashReleaseApproval.ts'
 
-const origin = process.env.SPLASH_PREVIEW_URL ?? 'http://127.0.0.1:3055/Arkamon-Beta/'
+const origin = process.env.SPLASH_PREVIEW_URL ?? 'http://127.0.0.1:3055/Arkamon/'
 const catalogFile = 'ui-source/splash-artwork.generated.json'
 const catalogBytes = await fs.readFile(catalogFile)
 const catalog = JSON.parse(catalogBytes)

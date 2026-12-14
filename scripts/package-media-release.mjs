@@ -172,7 +172,7 @@ export async function packageMediaRelease({ root, output, revision, maxBytes = M
     if (await hashFile(path.join(metadataSamples, file.path)) !== file.sha256) throw new Error(`Extracted metadata differs: ${file.path}`)
   }
   const release = {
-    version: 1, mediaRevision: revision, mediaBase: `https://raw.githubusercontent.com/Andreatz/Arkamon-Beta/${revision}/public/`,
+    version: 1, mediaRevision: revision, mediaBase: `https://raw.githubusercontent.com/Andreatz/Arkamon/${revision}/public/`,
     archiveFormat: 'ustar', maxArchiveBytes: maxBytes, nativeClips: nativeClips.length, nativeFrames: frames, nativePages: allPaths.size,
     runtimeEncodedBytes: encodedBytes, manifestSha256: digest(manifestBuffer), manifestCanonicalSha256: pin.manifestSha256,
     originalsIncluded: false, rasterConversionPerformed: false, archives, metadataArchive,

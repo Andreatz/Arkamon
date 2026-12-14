@@ -10,7 +10,7 @@ describe('HD animation layer', () => {
     const source = '/sprites/arkamon/88/front/hit.webp'
     expect(detailUrl(source)).toBe('/animation-source/raw/88/front/hit.mp4')
     const pin = 'a'.repeat(40)
-    expect(detailUrl(source, pin)).toBe(`https://raw.githubusercontent.com/Andreatz/Arkamon-Beta/${pin}/animation-source/raw/88/front/hit.mp4`)
+    expect(detailUrl(source, pin)).toBe(`https://raw.githubusercontent.com/Andreatz/Arkamon/${pin}/animation-source/raw/88/front/hit.mp4`)
     expect(() => detailUrl('/sprites/arkamon/88/back/hit.webp')).toThrow()
   })
 
