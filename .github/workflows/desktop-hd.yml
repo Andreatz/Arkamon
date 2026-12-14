@@ -1,15 +1,49 @@
 name: Desktop HD
 on:
   workflow_dispatch:
+    inputs:
+      media_run:
+        description: ID di una compilazione Desktop HD con tutti i 16 gruppi ancora disponibili (facoltativo)
+        type: string
+        required: false
   push:
-    branches: [build/desktop-hd]
+    branches: [build/desktop-hd, 'build/desktop-hd-retry/**']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: desktop-hd-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  source:
+    runs-on: ubuntu-latest
+    outputs:
+      run_id: ${{ steps.media.outputs.run_id }}
+    steps:
+      - id: media
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MEDIA_RUN: ${{ inputs.media_run }}
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" == build/desktop-hd-retry/* ]]; then
+            MEDIA_RUN=${GITHUB_REF_NAME#build/desktop-hd-retry/}
+            MEDIA_RUN=${MEDIA_RUN%%/*}
+          fi
+          if [[ -n "$MEDIA_RUN" ]]; then
+            [[ "$MEDIA_RUN" =~ ^[0-9]+$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$MEDIA_RUN" | jq -e --arg repo "$GITHUB_REPOSITORY" '
+              .path == ".github/workflows/desktop-hd.yml" and .head_repository.full_name == $repo
+              and (.event == "push" or .event == "workflow_dispatch")'
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$MEDIA_RUN/artifacts?per_page=100" | jq -e '
+              [.artifacts[] | select(.expired == false) | .name] as $available |
+              ([range(16) | "hd-pages-\(.)"] - $available) == []'
+          fi
+          echo "run_id=$MEDIA_RUN" >> "$GITHUB_OUTPUT"
+
   convert:
+    needs: source
+    if: needs.source.outputs.run_id == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:
@@ -60,7 +94,10 @@ jobs:
           retention-days: 1
 
   install:
-    needs: convert
+    needs: [source, convert]
+    if: >-
+      !cancelled() && needs.source.result == 'success' &&
+      (needs.convert.result == 'success' || (needs.convert.result == 'skipped' && needs.source.outputs.run_id != ''))
     strategy:
       fail-fast: false
       matrix:
@@ -81,6 +118,7 @@ jobs:
             !/*/
             /src/
             /src-tauri/
+            /ui-source/*.json
             /scripts/
             /e2e-desktop/
             /public/
@@ -99,6 +137,8 @@ jobs:
           targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || 'x86_64-pc-windows-msvc' }}
       - uses: actions/download-artifact@v4
         with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.source.outputs.run_id || github.run_id }}
           pattern: hd-pages-*
           merge-multiple: true
           path: output/desktop-hd

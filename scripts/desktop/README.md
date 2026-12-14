@@ -15,6 +15,8 @@ In Impostazioni, il testo “Desktop HD · Animazioni locali” distingue questa
 
 Il workflow Desktop HD suddivide la conversione in 16 gruppi, poi assembla gli installer su Windows e Mac. Parte con un aggiornamento del ramo `build/desktop-hd` oppure manualmente dalla scheda Actions quando il workflow è sul ramo principale. Gli artefatti degli installer restano disponibili per sette giorni. I gruppi hd-pages sono file intermedi.
 
+Per ripetere il confezionamento senza riconvertire i video, indica in `media_run` l’ID della compilazione che ha prodotto tutti i 16 gruppi oppure usa il ramo `build/desktop-hd-retry/<ID>`. I gruppi scadono dopo un giorno. Riutilizzali solo se sorgenti e conversione sono invariati.
+
 Per compilare in locale occorrono il repository con i media, Node.js 22, FFmpeg nel PATH, Rust e i prerequisiti Tauri 2 del sistema di destinazione. Prevedere spazio per il repository, le pagine generate, la compilazione nativa e il pacchetto finale. Le pagine sono riutilizzabili tra i due sistemi. Il percorso dell'eseguibile FFmpeg si può impostare con FFMPEG e il numero di conversioni parallele con HD_JOBS (predefinito 2).
 
 ```sh
