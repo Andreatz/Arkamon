@@ -570,7 +570,8 @@ export function BattagliaScene() {
   useEffect(() => {
     // A corrupted/disabled saved ballot still contains a B whose mandatory
     // status step was completed. NPC recovery chooses a move without re-ticking it.
-    if (!mostraMoseB || audienceChannelForBattle(battaglia) === 'boss' || audienceEnabled && audienceSession
+    // Nelle sfide fra giocatori (e nelle PvP) è sempre lo sfidato a scegliere dai comandi a schermo, anche senza canale QR.
+    if (!mostraMoseB || battaglia?.tipo === 'PVP' || audienceChannelForBattle(battaglia) === 'boss' || audienceEnabled && audienceSession
       || audienceChoice || !pkmnA || !pkmnB || terminata || coinOpen || statusRoll
       || azioneInCorso || actionInProgressRef.current) return
     setMostraMoseB(false)
