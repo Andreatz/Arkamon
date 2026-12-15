@@ -8,6 +8,8 @@ export const HALO_RADIUS: number
 export const HALO_THRESHOLD: number
 export const PURE_GUIDE: number
 export const SCREEN_MIN: number
+export const HALO_MIX: number
+export const HALO_AUTHORED: number
 export const OPAQUE: number
 export type Screen = 'green' | 'blue' | 'magenta'
 export function screenExcess(r: number, g: number, b: number, screen: Screen): number

@@ -1,5 +1,5 @@
 import type { DetailRequest } from './detail.worker'
-import { CHOKE, EDGE_RADIUS, GUIDED_EPS, HALO_RADIUS, HALO_THRESHOLD, OPAQUE, PURE_GUIDE, SCREEN_MIN } from '../../../scripts/arkamon-edge-refine.mjs'
+import { CHOKE, EDGE_RADIUS, GUIDED_EPS, HALO_RADIUS, HALO_THRESHOLD, HALO_AUTHORED, HALO_MIX, OPAQUE, PURE_GUIDE, SCREEN_MIN } from '../../../scripts/arkamon-edge-refine.mjs'
 
 // Combine the original video with the authored alpha, highlights and despill
 // on the GPU. Never read a full canvas back to the main thread.
@@ -56,10 +56,11 @@ const MODEL = COMMON + `
   void main() {
     ivec2 texel = ivec2(gl_FragCoord.xy);
     vec4 sum = vec4(0.0);
-    float high = 0.0, floorAlpha = 1.0;
+    float high = 0.0, floorAlpha = 1.0, solid = 1.0;
     for (int y = -${EDGE_RADIUS}; y <= ${EDGE_RADIUS}; y++) for (int x = -${EDGE_RADIUS}; x <= ${EDGE_RADIUS}; x++) {
       vec4 s = texelFetch(stats, clamp(texel + ivec2(x, y), ivec2(0), low - 1), 0);
       if (abs(x) <= 2 && abs(y) <= 2) sum += s;
+      if (abs(x) <= 1 && abs(y) <= 1) solid = min(solid, s.y);
       high = max(high, s.y);
       floorAlpha = min(floorAlpha, s.y);
     }
@@ -67,10 +68,10 @@ const MODEL = COMMON + `
     float a = (sum.z - sum.x * sum.y) / (sum.w - sum.x * sum.x + ${GUIDED_EPS.toFixed(6)});
     float b = sum.y - a * sum.x;
     float weight = clamp((high - 0.85) / 0.1, 0.0, 1.0) * clamp((0.15 - floorAlpha) / 0.1, 0.0, 1.0);
-    result = vec4(a, b, weight, 1.0);
+    result = vec4(a, b, weight, solid);
   }`
 
-// Mean of A and B over 3×3, as in the fast guided filter.
+// Mean of A and B over 3×3, as in the fast guided filter; weight and solid interior pass through.
 const SMOOTH = COMMON + `
   uniform sampler2D model;
   uniform ivec2 low;
@@ -80,7 +81,7 @@ const SMOOTH = COMMON + `
     vec2 sum = vec2(0.0);
     for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
       sum += texelFetch(model, clamp(texel + ivec2(x, y), ivec2(0), low - 1), 0).xy;
-    result = vec4(sum / 9.0, texelFetch(model, texel, 0).z, 1.0);
+    result = vec4(sum / 9.0, texelFetch(model, texel, 0).zw);
   }`
 
 const FINAL = COMMON + `
@@ -105,12 +106,14 @@ const FINAL = COMMON + `
     float alpha = base.a;
     bool spilled = spill(rgb) > max(0.0, spill(colour)) + 12.0 / 255.0;
     if (alpha >= ${OPAQUE}.0 / 255.0 && !spilled) colour = rgb;
-    vec3 m = refine ? texture(model, uv).xyz : vec3(0.0);
+    vec4 m = refine ? texture(model, uv) : vec4(0.0);
     if (m.z > 0.0) {
       float g = excess(rgb);
       float a = clamp((m.x * g + m.y - ${CHOKE[0]}) / ${(CHOKE[1] - CHOKE[0]).toFixed(2)}, 0.0, 1.0);
       a = a * a * (3.0 - 2.0 * a);
-      a = base.a + m.z * (a - base.a);
+      // Interno pieno della maschera d'autore: il bordo HD non ci apre buchi.
+      float solid = clamp((m.w - 0.9) / 0.1, 0.0, 1.0);
+      a = max(solid, base.a + m.z * (a - base.a));
       if (keepBody) {
         if (base.a == 0.0 && a > 0.0) {
           vec4 near = vec4(0.0);
@@ -128,8 +131,10 @@ const FINAL = COMMON + `
           if (excess(c) < ${PURE_GUIDE} && texture(matte, cell.xy + q * cell.zw).a > 0.9) outline = min(outline, luma(c));
         }
         vec3 clean = despill(rgb);
-        if (g >= ${PURE_GUIDE}) a *= 1.0 - clamp((luma(clean) - outline - ${HALO_THRESHOLD}.0 / 255.0) / (40.0 / 255.0), 0.0, 1.0);
+        float mixed = screenNear > ${SCREEN_MIN} ? g / screenNear : 0.0;
+        if (mixed >= ${HALO_MIX} && base.a < ${HALO_AUTHORED}) a *= 1.0 - clamp((luma(clean) - outline - ${HALO_THRESHOLD}.0 / 255.0) / (40.0 / 255.0), 0.0, 1.0);
         if (screenNear > ${SCREEN_MIN}) a *= clamp((0.9 * screenNear - g) / (0.15 * screenNear), 0.0, 1.0);
+        a = max(a, solid);
         colour = a >= ${OPAQUE}.0 / 255.0 && !spilled ? rgb : clean;
       }
       alpha = a;
