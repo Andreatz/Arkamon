@@ -11,19 +11,24 @@
 //    stima alpha ≈ A·guida + B in finestre 5×5, poi A e B si ingrandiscono;
 // 3. vale solo dove la finestra 7×7 contiene sia corpo pieno sia fondo vuoto
 //    (bordi netti): i bagliori semitrasparenti restano quelli d'autore;
-// 4. alone: un pixel di bordo misto allo schermo e più chiaro della linea più
-//    scura vicina (entro 3 pixel) è un riflesso del video, non del personaggio;
-//    Lo schermo puro (eccesso vicino a quello massimo dei dintorni) resta vuoto;
-// 5. colore dei bordi: il video HD senza la dominante dello schermo.
+// 4. alone: un pixel di bordo mescolato allo schermo (almeno il 15% del suo
+//    eccesso, così i grigi e i bianchi azzurrati del corpo non contano) e più
+//    chiaro della linea più scura vicina (entro 3 pixel) è un riflesso del
+//    video, non del personaggio; lo schermo puro (eccesso vicino a quello
+//    massimo dei dintorni) resta vuoto;
+// 5. dove la maschera d'autore è piena anche attorno (3×3) l'alpha non scende:
+//    il bordo cambia solo vicino al contorno d'autore, mai dentro il corpo
+//    (15 dicembre 2026: le ali e le zampe di Zoorian si bucavano);
+// 6. colore dei bordi: il video HD senza la dominante dello schermo.
 //
 // Le specie con corpo verde su schermo verde (`keepBody`) usano solo i punti
-// 1–3: il loro colore di bordo resta quello della maschera.
+// 1–3 e 5: il loro colore di bordo resta quello della maschera.
 //
 // Lo stesso algoritmo serve alle pagine precalcolate (scripts/desktop/hd.mjs)
 // e alla composizione software del gioco (detailPixels.ts); detailGpu.ts ne è
 // la versione per la scheda video.
 
-export const EDGE_REFINE_VERSION = 1
+export const EDGE_REFINE_VERSION = 2
 export const GUIDE_SIGMA = 0.8
 export const GUIDED_RADIUS = 2
 export const GUIDED_EPS = 1e-3
@@ -33,7 +38,9 @@ export const CHOKE = /** @type {const} */ ([0.05, 0.95])
 export const HALO_RADIUS = 3
 export const HALO_THRESHOLD = 40
 export const PURE_GUIDE = 0.03
-export const SCREEN_MIN = 0.1
+export const SCREEN_MIN = 0.25
+export const HALO_MIX = 0.15
+export const HALO_AUTHORED = 0.95
 export const OPAQUE = 235
 
 const luma = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b
@@ -162,19 +169,24 @@ export function refineEdges({ base, video, videoChannels = 3, low, width: w, hei
     weight[i] = Math.min(1, Math.max(0, (high[i] - 0.85) / 0.1)) * Math.min(1, Math.max(0, (0.15 - floor[i]) / 0.1))
   }
 
-  const refined = new Float32Array(n), zone = new Uint8Array(n)
+  // Interno pieno della maschera d'autore (3×3 pieni): il bordo HD non ci apre buchi.
+  const solid = extreme(alpha, lw, lh, 1, Math.min)
+  const floorAt = new Float32Array(n)
+  const refined = new Float32Array(n), authored = new Float32Array(n), zone = new Uint8Array(n)
   const [lo, hi] = CHOKE
   for (let y = 0; y < h; y++) {
     const v = (y + 0.5) / sy - 0.5
     for (let x = 0; x < w; x++) {
       const i = y * w + x, u = (x + 0.5) / sx - 0.5
       const original = base[i * 4 + 3] / 255
+      authored[i] = original
       const wt = bilinear(weight, lw, lh, u, v)
       if (wt <= 0) { refined[i] = original; continue }
       let a = bilinear(A, lw, lh, u, v) * guide[i] + bilinear(B, lw, lh, u, v)
       a = Math.min(1, Math.max(0, (a - lo) / (hi - lo)))
       a = a * a * (3 - 2 * a)
-      refined[i] = original + wt * (a - original)
+      floorAt[i] = Math.min(1, Math.max(0, (bilinear(solid, lw, lh, u, v) - 0.9) / 0.1))
+      refined[i] = Math.max(floorAt[i], original + wt * (a - original))
       zone[i] = 1
     }
   }
@@ -212,8 +224,11 @@ export function refineEdges({ base, video, videoChannels = 3, low, width: w, hei
     if (!zone[i]) continue
     const [dr, dg, db] = despill(video[j], video[j + 1], video[j + 2], screen)
     let a = refined[i]
-    if (guide[i] >= PURE_GUIDE) a *= 1 - Math.min(1, Math.max(0, (luma(dr, dg, db) - outline[i] - HALO_THRESHOLD) / 40))
+    const mixed = screenNear[i] > SCREEN_MIN ? raw[i] / screenNear[i] : 0
+    // L'alone sta dalla parte del fondo: dove la maschera d'autore era già piena è corpo.
+    if (mixed >= HALO_MIX && authored[i] < HALO_AUTHORED) a *= 1 - Math.min(1, Math.max(0, (luma(dr, dg, db) - outline[i] - HALO_THRESHOLD) / 40))
     if (screenNear[i] > SCREEN_MIN) a *= Math.min(1, Math.max(0, (0.9 * screenNear[i] - raw[i]) / (0.15 * screenNear[i])))
+    a = Math.max(a, floorAt[i])
     const value = Math.round(a * 255)
     base[i * 4 + 3] = value
     const vr = video[j], vg = video[j + 1], vb = video[j + 2]

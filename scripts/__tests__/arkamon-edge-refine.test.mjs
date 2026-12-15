@@ -74,4 +74,23 @@ describe('contorni HD delle animazioni', () => {
     // Il bordo si stringe: dove c'è soltanto schermo l'alpha d'autore cala.
     for (let x = 21; x < 24; x++) expect(alphaAt(base, x)).toBeLessThan(alphaAt(before, x) / 2)
   })
+
+  it('non buca il corpo grigio-azzurro su schermo blu (ali e zampe di Zoorian)', () => {
+    // Corpo grigio acciaio con una lieve dominante blu, linea nera, poi schermo blu.
+    const STEEL = [140, 150, 178], BLUE = [20, 60, 235]
+    const row = x => (x < 15 ? STEEL : x < 18 ? LINE : BLUE)
+    const video = new Uint8Array(W * H * 3)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) video.set(row(x), (y * W + x) * 3)
+    const ramp = [255, 255, 255, 255, 255, 255, 140, 20, 0, 0, 0, 0]
+    const low = new Uint8Array(LOW_W * H * 4), base = new Uint8Array(W * H * 4)
+    for (let y = 0; y < H; y++) for (let x = 0; x < LOW_W; x++) low.set([...STEEL, ramp[x]], (y * LOW_W + x) * 4)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const k = (y * LOW_W + Math.floor(x / SCALE)) * 4, i = (y * W + x) * 4
+      base.set(low.subarray(k, k + 4), i)
+      if (base[i + 3] >= 235) base.set(row(x), i)
+    }
+    refineEdges({ base, video, low, width: W, height: H, lowWidth: LOW_W, lowHeight: H, screen: 'blue' })
+    for (let x = 0; x < 17; x++) expect(alphaAt(base, x)).toBe(255)
+    for (let x = 21; x < W; x++) expect(alphaAt(base, x)).toBeLessThan(5)
+  })
 })

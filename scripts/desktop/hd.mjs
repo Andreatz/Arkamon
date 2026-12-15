@@ -12,7 +12,8 @@ const root = fileURLToPath(new URL('../../', import.meta.url))
 const sha = data => createHash('sha256').update(data).digest('hex')
 const read = async file => JSON.parse(await fs.readFile(file, 'utf8'))
 // 2: contorni HD (scripts/arkamon-edge-refine.mjs), 14 dicembre 2026.
-const version = 2
+// 3: niente buchi dentro il corpo (Zoorian), 15 dicembre 2026.
+const version = 3
 
 // Same colour rules as nativeDetail, applied once at packaging time.
 // The authored matte retains transparent glows, outlines and spill repairs.
