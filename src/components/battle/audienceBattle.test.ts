@@ -29,6 +29,11 @@ describe('audience battle turn identity and actual moves', () => {
     expect(audienceChannelForBattle({ ...battle, tipo: 'Selvatico' })).toBeNull()
     expect(audienceChannelForBattle(null)).toBeNull()
   })
+  it('lascia la sfida fra i giocatori ai comandi a schermo anche con il QR attivo', () => {
+    const duel = { ...battle, tipo: 'PVP' as const, allenatoreId: undefined, duello: { sfidante: 1 as const, avversario: 2 as const } }
+    expect(audienceChannelForBattle(duel)).toBeNull()
+    expect(makeAudienceRoundRequest(duel, pokemon, target, 'duel', 1, 15)).toBeNull()
+  })
   it('assigns Elite Four and champions only to the private guest channel and rejects old boss majority results', () => {
     for (const tipo of ['Superquattro', 'Campione'] as const) {
       const leagueBattle = { ...battle, tipo: 'PVP' as const, leagueOpponent: { ...gym, tipo, nome: tipo } }

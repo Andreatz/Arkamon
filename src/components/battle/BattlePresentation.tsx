@@ -662,17 +662,20 @@ export function ActionButton({
   )
 }
 
-export function SupremeButton({ disabled, recoil, onClick }: {
+export function SupremeButton({ disabled, recoil, onClick, blockedReason = null }: {
   disabled: boolean
   recoil: number
   onClick: () => void
+  /** Suprema già usata in una sfida importante: il motivo va nel suggerimento e sul pulsante. */
+  blockedReason?: string | null
 }) {
   return (
     <button
       type="button"
       aria-label="Mossa Suprema"
       data-ui-asset-surface=""
-      title={`Scegli un attacco: danno doppio, contraccolpo ${recoil} HP (50% degli HP massimi attuali, anche se l'Arkamon sale di livello)`}
+      title={blockedReason ?? `Scegli un attacco: danno doppio, contraccolpo ${recoil} HP (50% degli HP massimi attuali, anche se l'Arkamon sale di livello)`}
+      data-supreme-used={blockedReason ? '' : undefined}
       disabled={disabled}
       onClick={onClick}
       data-battle-framed={hasBattleFrame('supreme') || undefined}
@@ -680,7 +683,7 @@ export function SupremeButton({ disabled, recoil, onClick }: {
     >
       <BattleFrame kind="supreme" />
       <span className="max-w-full truncate text-[clamp(9px,1.4vw,20px)] leading-tight tracking-tight"><span className="hidden sm:inline">Mossa<br /></span>Suprema</span>
-      <span className="hidden text-[clamp(9px,1vw,14px)] leading-tight sm:block">×2 · −{recoil} HP</span>
+      <span className="hidden text-[clamp(9px,1vw,14px)] leading-tight sm:block">{blockedReason ? 'Già usata' : `×2 · −${recoil} HP`}</span>
     </button>
   )
 }

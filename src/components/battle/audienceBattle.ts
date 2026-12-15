@@ -9,7 +9,9 @@ export function createAudienceBattleId(): string {
 }
 
 export function audienceChannelForBattle(battle: StatoBattaglia | null): AudienceChannel | null {
-  if (!battle || battle.tipo === 'Selvatico') return null
+  // Le sfide fra giocatore 1 e giocatore 2 si giocano sempre dai comandi a schermo,
+  // anche con il collegamento QR attivo (richiesta dell'utente del 15 dicembre 2026).
+  if (!battle || battle.tipo === 'Selvatico' || battle.duello) return null
   const trainer = battle.leagueOpponent ?? getAllenatore(battle.allenatoreId ?? 0)
   return battle.tipo === 'PVP' || trainer && trainer.tipo !== 'NPC' ? 'boss' : 'npc'
 }
