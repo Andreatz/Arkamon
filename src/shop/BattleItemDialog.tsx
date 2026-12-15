@@ -19,10 +19,12 @@ export interface BattleItemDialogProps {
   boostBlocked?: string | null
   /** Boost già attivi in questa sfida. */
   activeBoosts?: { velocita?: boolean; danno?: boolean }
+  /** Limiti della sfida per oggetto e compagno (es. una sola pozione per Arkamon contro capipalestra, rivale e Superquattro). */
+  itemBlocked?: (itemId: ShopItemId, instanceId: string) => string | null
 }
 
 /** The same real item effects as the management bag, in bounded pages over the battlefield. */
-export function BattleItemDialog({ squad, inventory, onUse, onClose, disabled = false, boostBlocked = null, activeBoosts = {} }: BattleItemDialogProps) {
+export function BattleItemDialog({ squad, inventory, onUse, onClose, disabled = false, boostBlocked = null, activeBoosts = {}, itemBlocked }: BattleItemDialogProps) {
   const owned = SHOP_ITEMS.filter(item => (inventory[item.id] ?? 0) > 0)
   const [itemId, setItemId] = useState<ShopItemId | undefined>(owned[0]?.id)
   const [targetId, setTargetId] = useState(squad[0]?.istanzaId ?? '')
@@ -34,7 +36,7 @@ export function BattleItemDialog({ squad, inventory, onUse, onClose, disabled = 
   const preview = target && item && !boost ? resolveItemEffect(target, item.id) : undefined
   const reason = item?.effect.kind === 'capture' ? 'Per la cattura usa i comandi dei Sacchettini nel campo di battaglia.'
     : boost ? (boostBlocked ?? (activeBoosts[boost] ? 'Questo Boost è già attivo in questa sfida.' : undefined))
-    : preview?.ok ? undefined : preview?.message
+    : (target && item && itemBlocked?.(item.id, target.istanzaId)) || (preview?.ok ? undefined : preview?.message)
   const pageCount = Math.max(1, Math.ceil(owned.length / 4))
   useEffect(() => { setPage(current => Math.min(current, pageCount - 1)) }, [pageCount])
   return <GameDialog title="Borsa in battaglia" className="battle-item-dialog" onClose={onClose}>
@@ -57,7 +59,7 @@ export function BattleItemDialog({ squad, inventory, onUse, onClose, disabled = 
               <img src={assetUrl(`/sprites/front_sprites/${pokemon.specieId}.png`)} alt=""/><span><strong>{pokemon.nome}</strong><small>Lv. {pokemon.livello} · {pokemon.hp}/{calcolaHPMax(pokemon)} HP{pokemon.hp === 0 ? ' · KO' : pokemon.stato ? ` · ${pokemon.stato.tipo}` : ''}</small></span>
             </RpgCommand>)}
           </div>
-          <div className="battle-bag-preview" role="status">{target && preview?.ok && preview.pokemon ? <><strong>{target.nome} · {target.hp} → {preview.pokemon.hp} HP</strong><span>{preview.message}</span></> : <span>{reason ?? 'Scegli un Arkamon.'}</span>}</div></>}
+          <div className="battle-bag-preview" role="status">{target && preview?.ok && preview.pokemon && !reason ? <><strong>{target.nome} · {target.hp} → {preview.pokemon.hp} HP</strong><span>{preview.message}</span></> : <span>{reason ?? 'Scegli un Arkamon.'}</span>}</div></>}
           <RpgCommand tone="primary" className="battle-bag-confirm" disabled={disabled || (!boost && (!target || !preview?.ok)) || !!reason} onClick={() => {
             if (!boost && !target) return
             const result = onUse(item.id, boost ? '' : target!.istanzaId)

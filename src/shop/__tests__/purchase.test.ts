@@ -56,7 +56,7 @@ describe('checkout Arkastore', () => {
     const before = structuredClone(state)
     const result = resolveShopPurchase(state, 1, { potion: 2, revive: 1, sacchettino: 1 }, 'Venezia')
     expect(result.ok).toBe(true)
-    expect(result.receipt).toMatchObject({ total: 470, balance: 3530, location: 'Venezia', playerId: 1 })
+    expect(result.receipt).toMatchObject({ total: 3170, balance: 830, location: 'Venezia', playerId: 1 })
     expect(result.patch?.giocatore1?.inventario).toEqual({ potion: 2, revive: 1, sacchettino: 2 })
     expect(result.patch?.giocatore1?.squadra).toEqual(state.giocatore1.squadra)
     expect(result.patch?.giocatore2).toBeUndefined()
@@ -99,7 +99,7 @@ describe('checkout Arkastore', () => {
     state.giocatore1.monete = 200
     const result = resolveShopPurchase(state, 1, { potion: 1, revive: 1 }, 'Venezia')
     expect(result.ok).toBe(false)
-    expect(result.message).toContain('360')
+    expect(result.message).toContain('3060')
     expect(result.patch).toBeUndefined()
     expect(state.giocatore1.monete).toBe(200)
   })

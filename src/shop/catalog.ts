@@ -53,7 +53,7 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
   { id: 'super-potion', name: 'Superpozione', description: 'Recupera 45 HP di un Arkamon vivo. Non cura gli status.', price: 180, sinceCity: 'Milano', icon: '⚗️', effect: { kind: 'heal', fixed: 45 } },
   { id: 'hyper-potion', name: 'Iperpozione', description: 'Recupera 90 HP di un Arkamon vivo. Non cura gli status.', price: 400, sinceCity: 'Grosseto', icon: '🧴', effect: { kind: 'heal', fixed: 90 } },
   { id: 'max-potion', name: 'Pozione Max', description: 'Recupera tutti gli HP di un Arkamon vivo. Non cura gli status.', price: 800, sinceCity: 'Foggia', icon: '🍯', effect: { kind: 'heal', fraction: 1 } },
-  { id: 'revive', name: 'Rianimatore', description: 'Rianima un Arkamon KO con il 50% degli HP massimi. Gli status restano.', price: 300, sinceCity: 'Venezia', icon: '💎', effect: { kind: 'revive', fraction: .5 } },
+  { id: 'revive', name: 'Rianimatore', description: 'Rianima un Arkamon KO con il 50% degli HP massimi. Gli status restano.', price: 3000, sinceCity: 'Venezia', icon: '💎', effect: { kind: 'revive', fraction: .5 } },
   { id: 'antidote', name: 'Antidoto', description: 'Rimuove lo status Avvelenato da un Arkamon vivo.', price: 100, sinceCity: 'Piacenza', icon: '🌿', effect: { kind: 'status', status: 'Avvelenato' } },
   { id: 'paralysis-heal', name: 'Antiparalisi', description: 'Rimuove lo status Paralizzato da un Arkamon vivo.', price: 100, sinceCity: 'Piacenza', icon: '⚡', effect: { kind: 'status', status: 'Paralizzato' } },
   { id: 'awakening', name: 'Sveglia', description: 'Rimuove lo status Addormentato da un Arkamon vivo.', price: 100, sinceCity: 'Piacenza', icon: '☀️', effect: { kind: 'status', status: 'Addormentato' } },

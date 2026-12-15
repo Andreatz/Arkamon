@@ -226,6 +226,8 @@ export interface StatoBattaglia {
   catturaVietata?: boolean
   /** Usi delle mosse limitate in questa lotta: istanzaId → id mossa → usi già fatti. */
   usiMosse?: UsiMosse
+  /** Sfide importanti (capipalestra, rivale, Superquattro; 15 dicembre 2026): Suprema già usata e Arkamon che hanno già ricevuto una pozione. */
+  limitiSfida?: { suprema?: boolean; pozioni?: string[] }
   /** EXP condivisa: id dell'avversario → tuoi Arkamon che lo hanno attaccato, dal meno al più recente. */
   attaccanti?: Record<string, string[]>
 }

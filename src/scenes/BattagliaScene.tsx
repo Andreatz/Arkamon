@@ -19,6 +19,7 @@ import { nextBattleSide } from '@/components/battle/battleRoundOrder'
 import { restoreBattleCheckpoint, settledBattleCheckpoint } from '@/components/battle/battleCheckpoint'
 import { BattleOpeningOverlay } from '@/components/battle/BattleOpeningOverlay'
 import { SupremeMoveDialog } from '@/components/battle/SupremeMoveDialog'
+import { limitsAfterItem, limitsAfterSuprema, potionBlockedReason, supremaBlockedReason } from '@/shop/bossBattleLimits'
 import { BattleAudienceOverlay } from '@/components/battle/BattleAudienceOverlay'
 import { audienceChannelForBattle, createAudienceBattleId, makeAudienceRoundRequest, validAudienceWinner } from '@/components/battle/audienceBattle'
 import { useAudienceStore } from '@/audience/useAudienceStore'
@@ -171,6 +172,8 @@ export function BattagliaScene() {
   const aggiornaBattaglia = useGameStore((s) => s.aggiornaBattaglia)
   /** Usi delle mosse limitate in questa lotta; si salvano con il checkpoint del turno concluso. */
   const moveUses = useRef(battaglia?.usiMosse)
+  /** Sfide importanti: Suprema già usata e Arkamon che hanno ricevuto una pozione (15 dicembre 2026). */
+  const limitiSfida = useRef(battaglia?.limitiSfida)
   /** Per ogni avversario, i tuoi Arkamon che lo hanno attaccato (dal meno al più recente): si salvano con il checkpoint. */
   const attaccantiPerAvversario = useRef<Record<string, string[]>>({ ...(battaglia?.attaccanti ?? {}) })
   /** Livello guadagnato con la cattura, mostrato quando la scena della cattura finisce. */
@@ -179,9 +182,14 @@ export function BattagliaScene() {
   // prima del lancio, così non anticipa l'esito; compare dopo l'animazione.
   const [marcaDuranteCattura, setMarcaDuranteCattura] = useState<boolean | null>(null)
   const saveSettled = useCallback((patch: Partial<NonNullable<typeof battaglia>>) => {
-    aggiornaBattaglia({ ...patch, ...(moveUses.current ? { usiMosse: moveUses.current } : {}),
+    aggiornaBattaglia({ ...patch, ...(moveUses.current ? { usiMosse: moveUses.current } : {}), ...(limitiSfida.current ? { limitiSfida: limitiSfida.current } : {}),
       ...(Object.keys(attaccantiPerAvversario.current).length ? { attaccanti: { ...attaccantiPerAvversario.current } } : {}), ...(randomState.current ? { seeded: { ...randomState.current }, challengeActionCount: challengeActions.current } : {}) })
   }, [aggiornaBattaglia])
+  /** La battaglia salvata con i limiti delle sfide importanti aggiornati a questo turno. */
+  const battleWithLimits = useCallback(() => {
+    const current = useGameStore.getState().battaglia
+    return current ? { ...current, limitiSfida: limitiSfida.current } : current
+  }, [])
   const concludiCattura = useGameStore((s) => s.concludiCattura)
   const giocatoreAttivo = useGameStore((s) => s.giocatoreAttivo)
   const giocatore = useGameStore((s) =>
@@ -1264,6 +1272,7 @@ export function BattagliaScene() {
       ? getMossa(specieA.mosse[numeroMossa]!)
       : null
     if (mossaScelta && èMossaEsaurita(mossaScelta, moveUses.current, pkmnA.istanzaId)) return
+    if (suprema && supremaBlockedReason(useGameStore.getState().battaglia)) return
     preparaTurnoGiocatore((pkmnAEffettivo, statusMessages) => {
     // Le forme «(luce)» rispondono al comando una volta su tre (d6: 5–6).
     if (!disobbedisce(pkmnAEffettivo, 'A', statusMessages)) return
@@ -1285,6 +1294,8 @@ export function BattagliaScene() {
     const risultatoBase = suprema
       ? calcolaAzioneSuprema(pkmnAEffettivo, pkmnB, numeroMossa, battleRng)
       : calcolaDanno(pkmnAEffettivo, pkmnB, numeroMossa, battleRng, false)
+    // Contro capipalestra, rivale e Superquattro la Suprema vale una volta sola: l'uso si salva con il turno.
+    if (suprema && risultatoBase) limitiSfida.current = limitsAfterSuprema({ ...useGameStore.getState().battaglia!, limitiSfida: limitiSfida.current }).limitiSfida ?? limitiSfida.current
     // Boost danno: +25% agli attacchi dei tuoi Arkamon per il resto della sfida.
     const ris = risultatoBase && useGameStore.getState().battaglia?.boost?.danno ? applyDamageBoost(risultatoBase) : risultatoBase
     if (!ris) return
@@ -1523,6 +1534,8 @@ export function BattagliaScene() {
     const target = squadraA.find((pokemon) => pokemon.istanzaId === instanceId)
     const preview = target && resolveItemEffect(target, itemId)
     if (!preview?.ok) return { ok: false, message: preview?.message ?? 'Scegli un Arkamon della squadra.' }
+    const potionBlocked = potionBlockedReason(battleWithLimits(), itemId, instanceId)
+    if (potionBlocked) return { ok: false, message: potionBlocked }
     if ((giocatore.inventario[itemId] ?? 0) < 1) return { ok: false, message: 'Questo oggetto non è nella borsa.' }
     preparaTurnoGiocatore((active, messages) => {
       const currentSquad = updateInSquadra(squadraA, active)
@@ -1539,9 +1552,11 @@ export function BattagliaScene() {
       const event = { id: `${chronicleRef.current.battleId}:${chronicleRef.current.nextSequence}:item`, kind: 'heal' as const, side: 'A' as const,
         title: `${getShopItem(itemId)!.name} su ${effect.pokemon.nome}`, messages: [effect.message], actor: logPokemon(effect.pokemon), hpBefore: currentTarget.hp, hpAfter: effect.pokemon.hp }
       const candidate = appendBattleEvents({ ...chronicleRef.current, nextSequence: chronicleRef.current.nextSequence + 1 }, [event])
-      const committed = useGameStore.getState().usaOggetto(giocatoreAttivo, itemId, { pokemonA: nextA, squadraA: nextSquad, pokemonB: pkmnB, squadraB,
+      const limits = limitsAfterItem(battleWithLimits(), itemId, instanceId)
+      const committed = useGameStore.getState().usaOggetto(giocatoreAttivo, itemId, { pokemonA: nextA, squadraA: nextSquad, pokemonB: pkmnB, squadraB, ...limits,
         turnoCorrente: side, checkpoint, cronaca: candidate, log: [...messages, effect.message], ...(randomState.current ? { seeded: { ...randomState.current }, challengeActionCount: challengeActions.current + 1 } : {}) })
       if (!committed) { mostraMessaggi(['Oggetto non usato: il browser non può salvare la partita.']); return }
+      if (limits.limitiSfida) limitiSfida.current = limits.limitiSfida
       if (isChallenge) challengeActions.current += 1
       beginAction(); appendChronicle([event])
       playSfx('battle.item')
@@ -1865,7 +1880,8 @@ export function BattagliaScene() {
       {previewView === 'dice' && <DiceRollOverlay staticPreview roll={{ id: -1, side: 'A', moveName: 'Attacco di esempio', rolls: [2, 4, 6], increment: 2, damage: 14 }} />}
       {previewView === 'bag' && <BattleItemDialog squad={squadraA} inventory={giocatore.inventario} onUse={() => ({ ok: false, message: 'Anteprima del layout: nessun oggetto usato.' })} onClose={() => {}} />}
       {!waitingForGuest && !terminata && <button type="button" data-battle-bag-command="" className="absolute bottom-3 right-3 z-[var(--battle-z-command)] rounded border border-violet-300 bg-slate-950 px-3 py-2 text-sm text-white" disabled={!turnoA || azioneInCorso || coinOpen || !!statusRoll || !!attesaAvversario || !!attesaPassaggio || !!scambioRichiesto || !!scambioB || !!mostraMoseB} onClick={() => setBagOpen(true)}>Borsa</button>}
-      {bagOpen && <BattleItemDialog squad={squadraA} inventory={giocatore.inventario} onUse={eseguiOggetto} onClose={() => setBagOpen(false)} boostBlocked={boostBlockedReason(battaglia)} activeBoosts={battaglia?.boost} />}
+      {bagOpen && <BattleItemDialog squad={squadraA} inventory={giocatore.inventario} onUse={eseguiOggetto} onClose={() => setBagOpen(false)} boostBlocked={boostBlockedReason(battaglia)} activeBoosts={battaglia?.boost}
+        itemBlocked={(itemId, instanceId) => potionBlockedReason(battleWithLimits(), itemId, instanceId)} />}
       {/* 8 dicembre 2026: la borsa dello sfidato, nel suo turno della sfida fra i giocatori. */}
       {showRivalCommands && isDuel && avversarioDuello && <button type="button" data-battle-bag-command="B" className="absolute bottom-3 left-3 z-[var(--battle-z-command)] rounded border border-violet-300 bg-slate-950 px-3 py-2 text-sm text-white" disabled={azioneInCorso || coinOpen || !!statusRoll} onClick={() => setBagOpenB(true)}>Borsa di {avversarioDuello.nome || `Giocatore ${avversarioDuello.id}`}</button>}
       {bagOpenB && avversarioDuello && <BattleItemDialog squad={squadraB} inventory={avversarioDuello.inventario} onUse={eseguiOggettoB} onClose={() => setBagOpenB(false)} boostBlocked={boostBlockedReason(battaglia)} activeBoosts={undefined} />}
@@ -2155,7 +2171,9 @@ export function BattagliaScene() {
         >
           <div className="h-full w-full p-0 sm:p-2">
             <SupremeButton
-              disabled={!turnoA || azioneInCorso || coinOpen || !!statusRoll || !mosseA.some(({ mossa }) => !èMossaCura(mossa) && !èMossaSoloStato(mossa))}
+              disabled={!turnoA || azioneInCorso || coinOpen || !!statusRoll || !mosseA.some(({ mossa }) => !èMossaCura(mossa) && !èMossaSoloStato(mossa))
+                || !!supremaBlockedReason(battleWithLimits())}
+              blockedReason={supremaBlockedReason(battleWithLimits())}
               recoil={costoSuprema(hpMaxA)}
               onClick={() => setSupremaSide('A')}
             />
