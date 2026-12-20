@@ -29,7 +29,9 @@ export const CRESCITA_HP: Record<CategoriaHP, number> =
   crescitaData as Record<CategoriaHP, number>
 export const MAPPE: Mappa[] = mappeData as Mappa[]
 export const INCONTRI: IncontroSelvatico[] = RUNTIME_ENCOUNTERS
-export const ALLENATORI: AllenatoreDef[] = RUNTIME_TRAINERS
+// Il foglio conserva anche i personaggi senza squadra (Trono e Veronica).
+// Solo gli avversari con una squadra possono comparire nelle sfide e nell'editor.
+export const ALLENATORI: AllenatoreDef[] = RUNTIME_TRAINERS.filter((trainer) => trainer.squadra.length > 0)
 
 
 // =============================================================

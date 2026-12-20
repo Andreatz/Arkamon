@@ -1,4 +1,5 @@
 import { desktopHd } from '@/utils/desktopHd'
+import { battleFits } from 'virtual:arkamon-runtime-pages'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   motion,
@@ -441,6 +442,7 @@ function AnimatedArkamonVisual({
   }, [dedicatedOneShot, run.completed, run.animation, holdReactionUntilImpact, playbackPaused, reduceMotion, sheetFailed, clipDurationMs, animated.releaseFrame, animated.fps, speed, onClipComplete, onClipStart, onReleaseCue])
 
   const viewport = animated.viewport ?? { width: animated.width, height: animated.height, left: 0, top: 0 }
+  const fit = side === 'front' && reviewFrame === undefined ? battleFits[speciesId] : undefined
   const aspect = desktopHd && currentAsset?.viewport
     ? currentAsset.viewport.width / currentAsset.viewport.height : viewport.width / viewport.height
   const paused = playbackPaused || !animationEnabled || reduceMotion || (run.animation === 'ko' && resolved.isIdleFallback)
@@ -498,7 +500,10 @@ function AnimatedArkamonVisual({
           draggable={false}
         />
       ) : (
-        <>
+        <div
+          className="absolute inset-0"
+          style={fit ? { transform: `translateY(${fit[1]}%) scale(${fit[0]})` } : undefined}
+        >
         {!nativeFramePainted && <img
           key="native-loading-poster"
           src={assetUrl(`/sprites/${folder}/${speciesId}.png`)}
@@ -546,7 +551,7 @@ function AnimatedArkamonVisual({
             top: `${-viewport.top / viewport.height * 100}%`,
           } : undefined}
         />
-        </>
+        </div>
       )}
     </motion.div>
   )

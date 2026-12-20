@@ -26,15 +26,14 @@ describe('contenuti del documento INTERAZIONI (1° dicembre 2026)', () => {
     expect(DOCUMENT_REVISION).toBeGreaterThan(BUILT_IN_REVISION)
   })
 
-  it('mette ogni allenatore del Database sulla sua mappa, tranne quelli senza posto nel documento', () => {
+  it('mette in mappa tutti e soli gli avversari con una squadra', () => {
     const placed = DOCUMENT_CONTENT.interactions.flatMap((entry) => entry.action.kind === 'trainer' ? [entry.action.trainerId] : [])
     // Il Campione (Rivale 340) ha un pallino per ciascun giocatore nelle Sale della Lega (9 dicembre 2026).
     expect(placed.filter((id) => id === 340)).toHaveLength(2)
     const others = placed.filter((id) => id !== 340)
     expect(new Set(others).size).toBe(others.length)
-    const missing = ALLENATORI.filter((trainer) => !placed.includes(trainer.id)).map((trainer) => trainer.id)
-    // Trono e Veronica (Civitavecchia) non compaiono nel documento; dal 9 dicembre i Superquattro sono nelle Sale della Lega.
-    expect(missing).toEqual([243, 244])
+    expect(new Set(placed)).toEqual(new Set(ALLENATORI.map((trainer) => trainer.id)))
+    expect(byId('doc-civitavecchia-fontana').action.kind).toBe('duel')
   })
 
   it('la seconda parte del Percorso 15 e il Nascondiglio usano allenatori e cespugli del Database', () => {

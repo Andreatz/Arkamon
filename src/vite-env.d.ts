@@ -13,6 +13,7 @@ interface ImportMetaEnv {
 }
 
 declare module 'virtual:arkamon-runtime-pages' {
+  export const battleFits: Readonly<Record<number, readonly [zoom: number, shiftPercent: number] | undefined>>
   type PackedNativePage = [fileToken: string, frameCount: number, columns: number]
   /** Comma-separated legacy tokens, or ! followed by eight-byte hashes in base64url. */
   type PackedNativeGrid = [capacity: number, columns: number, fileTokens: string]

@@ -98,6 +98,20 @@ export function detailGeometry({ transform, key, source }) {
 
 const DETAIL = 'virtual:arkamon-detail'
 
+// Measure only the resting body. Attack effects and transparent padding can be
+// much larger, and changing the camera between clips would make the sprite jump.
+function battleFit({ transform: { sharedTransform: pose } }) {
+  const { idleBodyCoreBounds: [x, y, right, bottom], sharedScale, viewport, groundPivot } = pose
+  const extent = Math.max((right - x) / viewport.width, (bottom - y) / viewport.height) * sharedScale
+  if (extent >= 0.82 || extent <= 0) return
+  const zoom = Math.min(1.65, 0.82 / extent)
+  // Keep the feet near the shadow, even for portraits with large lower margins.
+  const feet = (groundPivot[1] - viewport.top) / viewport.height
+  const scaledFeet = 0.5 + (feet - 0.5) * zoom
+  const shift = Math.min(1, Math.max(0.90, scaledFeet)) - scaledFeet
+  return [Number(zoom.toFixed(4)), Number((shift * 100).toFixed(3))]
+}
+
 /** Build-time projection prevents hashes and other verification-only data from entering JS. */
 export function nativeRuntimeManifestPlugin(root) {
   const manifestPath = path.resolve(root, 'src/data/arkamon-paged.json')
@@ -125,7 +139,18 @@ export function nativeRuntimeManifestPlugin(root) {
       if (id !== RESOLVED_ID) return
       this.addWatchFile(manifestPath)
       const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'))
-      return `export default ${JSON.stringify(compactNativeRuntimeViews(groupNativeRuntimeManifest(packNativeRuntimeManifest(manifest))))};`
+      const idle = Object.values(manifest.clips).filter(clip => clip.side === 'front' && clip.animation === 'idle')
+      const fits = {}
+      for (let i = 0; i < idle.length; i += 32) {
+        await Promise.all(idle.slice(i, i + 32).map(async ({ speciesId, originalSrc }) => {
+          const file = path.join(root, 'public', originalSrc.replace(/\.webp$/, '.metadata.json'))
+          this.addWatchFile(file)
+          const fit = battleFit(JSON.parse(await fs.readFile(file, 'utf8')))
+          if (fit) fits[speciesId] = fit
+        }))
+      }
+      return `export const battleFits = ${JSON.stringify(fits)};
+        export default ${JSON.stringify(compactNativeRuntimeViews(groupNativeRuntimeManifest(packNativeRuntimeManifest(manifest))))};`
     },
   }
 }

@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import { battleFits } from 'virtual:arkamon-runtime-pages'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { POKEMON_BASE } from '@/data'
 import {
@@ -74,6 +75,24 @@ function renderDarklaw(animation: ArkamonBattleAnimation = 'idle', animationEnab
 
 describe('Arkamon battle sprite visual selection', () => {
   beforeEach(() => { motionPreference.reduced = false })
+
+  it.each([171, 172, 173, 184, 199])('keeps the same body scale through all actions for species %i', (speciesId) => {
+    const [zoom, shift] = battleFits[speciesId]!
+    expect(zoom).toBeGreaterThan(1)
+    expect(zoom).toBeLessThanOrEqual(1.65)
+    const transform = `translateY(${shift}%) scale(${zoom})`
+    for (const animation of ANIMATIONS) {
+      const markup = renderToStaticMarkup(
+        <ArkamonBattleSprite speciesId={speciesId} name="Arkamon" side="front" animation={animation} scale={1.2} />
+      )
+      expect(markup).toContain(transform)
+      expect(markup).toContain('transform:scale(1.2)')
+    }
+    const back = renderToStaticMarkup(
+      <ArkamonBattleSprite speciesId={speciesId} name="Arkamon" side="back" animation="idle" />
+    )
+    expect(back).not.toContain(transform)
+  })
 
   it('fills the battle slot with a named responsive atlas at the configured scale', () => {
     const markup = renderDarklaw()

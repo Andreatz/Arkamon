@@ -15,7 +15,8 @@ import documentChanges from './documentUpdates.json'
  * furto a Foggia, gara delle Fusioni, Teletrasporto, Gran Recap). Le voci cambiate si aggiornano nei
  * cataloghi salvati solo se identiche alla revisione 2.
  */
-export const DOCUMENT_REVISION = 19
+export const DOCUMENT_REVISION = 20
+// Revisione 20: nuovi livelli del Database e ordine delle sfide nei Percorsi 5 e 10.
 // Revisione 19 (11 dicembre 2026, richiesta dell'utente): i 5 volantini di Eleonora a Piacenza li ricevono entrambi i giocatori
 // quando uno dei due le parla (interazione condivisa con premio per entrambi).
 // Revisione 18 (9 dicembre 2026, richieste dell'utente): la Lega è una mappa normale. Nelle Sale della Lega (Lega_2) i Superquattro
