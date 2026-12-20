@@ -2507,6 +2507,68 @@
   },
   {
    "before": {
+    "id": "doc-percorso-5-leonardo",
+    "mapId": "Percorso_5",
+    "nodeId": "n21",
+    "title": "Leonardo, inventore",
+    "dialogue": "Leonardo ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 238
+    },
+    "outcome": "«Sara, la capopalestra di Grosseto, usa solo Arkamon di tipo Fuoco.»"
+   },
+   "after": {
+    "id": "doc-percorso-5-leonardo",
+    "mapId": "Percorso_5",
+    "nodeId": "n25",
+    "title": "Leonardo, inventore",
+    "dialogue": "Leonardo ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 238
+    },
+    "outcome": "«Sara, la capopalestra di Grosseto, usa solo Arkamon di tipo Fuoco.»"
+   }
+  },
+  {
+   "before": {
     "id": "doc-percorso-5-dante",
     "mapId": "Percorso_5",
     "nodeId": "n29",
@@ -2663,7 +2725,7 @@
    "after": {
     "id": "doc-percorso-5-massimiliano",
     "mapId": "Percorso_5",
-    "nodeId": "n25",
+    "nodeId": "n21",
     "title": "Massimiliano, esperto ippico",
     "dialogue": "Massimiliano ti sfida.",
     "scope": "player",
@@ -5116,7 +5178,7 @@
    "after": {
     "id": "doc-percorso-10-gennaro",
     "mapId": "Percorso_10",
-    "nodeId": "n51",
+    "nodeId": "n27",
     "title": "Elettricista Gennaro",
     "dialogue": "Gennaro ti sfida.",
     "scope": "player",
@@ -5178,7 +5240,7 @@
    "after": {
     "id": "doc-percorso-10-serena",
     "mapId": "Percorso_10",
-    "nodeId": "n93",
+    "nodeId": "n51",
     "title": "Marinaia Serena",
     "dialogue": "Serena ti sfida.",
     "scope": "player",
@@ -5208,6 +5270,128 @@
   },
   {
    "before": {
+    "id": "doc-percorso-10-lorenzo",
+    "mapId": "Percorso_10",
+    "nodeId": "n68",
+    "title": "Allenatore Lorenzo",
+    "dialogue": "«Un consiglio spassionato: a Foggia c’è gente dalle mani lunghe… tieni d’occhio la tua bici o il tuo monopattino quando entri nei locali!»",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 279
+    }
+   },
+   "after": {
+    "id": "doc-percorso-10-lorenzo",
+    "mapId": "Percorso_10",
+    "nodeId": "n93",
+    "title": "Allenatore Lorenzo",
+    "dialogue": "«Un consiglio spassionato: a Foggia c’è gente dalle mani lunghe… tieni d’occhio la tua bici o il tuo monopattino quando entri nei locali!»",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 279
+    }
+   }
+  },
+  {
+   "before": {
+    "id": "doc-percorso-10-nicola",
+    "mapId": "Percorso_10",
+    "nodeId": "n84",
+    "title": "Agricoltore Nicola",
+    "dialogue": "Nicola ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 280
+    },
+    "outcome": "«In questi cespugli potresti trovare esemplari di Constrix.»"
+   },
+   "after": {
+    "id": "doc-percorso-10-nicola",
+    "mapId": "Percorso_10",
+    "nodeId": "n68",
+    "title": "Agricoltore Nicola",
+    "dialogue": "Nicola ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 280
+    },
+    "outcome": "«In questi cespugli potresti trovare esemplari di Constrix.»"
+   }
+  },
+  {
+   "before": {
     "id": "doc-percorso-10-nadia",
     "mapId": "Percorso_10",
     "nodeId": "n93",
@@ -5240,7 +5424,7 @@
    "after": {
     "id": "doc-percorso-10-nadia",
     "mapId": "Percorso_10",
-    "nodeId": "n77",
+    "nodeId": "n84",
     "title": "Esploratrice Nadia",
     "dialogue": "Nadia ti sfida.",
     "scope": "player",
@@ -5266,68 +5450,6 @@
      "trainerId": 281
     },
     "outcome": "«Il capopalestra di Napoli ha 6 Arkamon.»"
-   }
-  },
-  {
-   "before": {
-    "id": "doc-percorso-10-ciro",
-    "mapId": "Percorso_10",
-    "nodeId": "n77",
-    "title": "Fattore Ciro",
-    "dialogue": "Ciro ti sfida.",
-    "scope": "player",
-    "enabled": true,
-    "repeatable": false,
-    "requirements": {
-     "gymIds": [],
-     "minLevel": 0,
-     "minCoins": 0,
-     "items": {},
-     "completedInteractions": []
-    },
-    "cost": {
-     "coins": 0,
-     "items": {}
-    },
-    "reward": {
-     "coins": 0,
-     "items": {}
-    },
-    "action": {
-     "kind": "trainer",
-     "trainerId": 282
-    },
-    "outcome": "«Il capopalestra di Napoli usa Arkamon di tipo Oscurità.»"
-   },
-   "after": {
-    "id": "doc-percorso-10-ciro",
-    "mapId": "Percorso_10",
-    "nodeId": "n27",
-    "title": "Fattore Ciro",
-    "dialogue": "Ciro ti sfida.",
-    "scope": "player",
-    "enabled": true,
-    "repeatable": false,
-    "requirements": {
-     "gymIds": [],
-     "minLevel": 0,
-     "minCoins": 0,
-     "items": {},
-     "completedInteractions": []
-    },
-    "cost": {
-     "coins": 0,
-     "items": {}
-    },
-    "reward": {
-     "coins": 0,
-     "items": {}
-    },
-    "action": {
-     "kind": "trainer",
-     "trainerId": 282
-    },
-    "outcome": "«Il capopalestra di Napoli usa Arkamon di tipo Oscurità.»"
    }
   },
   {
@@ -9796,6 +9918,316 @@
      "kind": "dialogue"
     },
     "outcome": "Teletrasporto sbloccato: sulla mappa principale clicca una città o un percorso già visitato e conferma il teletrasporto (un movimento). AnimeeTopi aggiunge anche un Sacchettino Supremo: cattura garantita."
+   }
+  },
+  {
+   "before": {
+    "id": "doc-percorso-5-massimiliano",
+    "mapId": "Percorso_5",
+    "nodeId": "n25",
+    "title": "Massimiliano, esperto ippico",
+    "dialogue": "Massimiliano ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 239
+    },
+    "outcome": "«L’Arkamon più forte di Sara è Goliash.»"
+   },
+   "after": {
+    "id": "doc-percorso-5-massimiliano",
+    "mapId": "Percorso_5",
+    "nodeId": "n21",
+    "title": "Massimiliano, esperto ippico",
+    "dialogue": "Massimiliano ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 239
+    },
+    "outcome": "«L’Arkamon più forte di Sara è Goliash.»"
+   }
+  },
+  {
+   "before": {
+    "id": "doc-percorso-10-gennaro",
+    "mapId": "Percorso_10",
+    "nodeId": "n51",
+    "title": "Elettricista Gennaro",
+    "dialogue": "Gennaro ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 277
+    },
+    "outcome": "«Il capopalestra di Foggia ha 6 Arkamon.»"
+   },
+   "after": {
+    "id": "doc-percorso-10-gennaro",
+    "mapId": "Percorso_10",
+    "nodeId": "n27",
+    "title": "Elettricista Gennaro",
+    "dialogue": "Gennaro ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 277
+    },
+    "outcome": "«Il capopalestra di Foggia ha 6 Arkamon.»"
+   }
+  },
+  {
+   "before": {
+    "id": "doc-percorso-10-serena",
+    "mapId": "Percorso_10",
+    "nodeId": "n93",
+    "title": "Marinaia Serena",
+    "dialogue": "Serena ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 278
+    },
+    "outcome": "«Il capopalestra di Foggia usa Arkamon di tipo Elettro.»"
+   },
+   "after": {
+    "id": "doc-percorso-10-serena",
+    "mapId": "Percorso_10",
+    "nodeId": "n51",
+    "title": "Marinaia Serena",
+    "dialogue": "Serena ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 278
+    },
+    "outcome": "«Il capopalestra di Foggia usa Arkamon di tipo Elettro.»"
+   }
+  },
+  {
+   "before": {
+    "id": "doc-percorso-10-nadia",
+    "mapId": "Percorso_10",
+    "nodeId": "n77",
+    "title": "Esploratrice Nadia",
+    "dialogue": "Nadia ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 281
+    },
+    "outcome": "«Il capopalestra di Napoli ha 6 Arkamon.»"
+   },
+   "after": {
+    "id": "doc-percorso-10-nadia",
+    "mapId": "Percorso_10",
+    "nodeId": "n84",
+    "title": "Esploratrice Nadia",
+    "dialogue": "Nadia ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 281
+    },
+    "outcome": "«Il capopalestra di Napoli ha 6 Arkamon.»"
+   }
+  },
+  {
+   "before": {
+    "id": "doc-percorso-10-ciro",
+    "mapId": "Percorso_10",
+    "nodeId": "n27",
+    "title": "Fattore Ciro",
+    "dialogue": "Ciro ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 282
+    },
+    "outcome": "«Il capopalestra di Napoli usa Arkamon di tipo Oscurità.»"
+   },
+   "after": {
+    "id": "doc-percorso-10-ciro",
+    "mapId": "Percorso_10",
+    "nodeId": "n77",
+    "title": "Fattore Ciro",
+    "dialogue": "Ciro ti sfida.",
+    "scope": "player",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "trainer",
+     "trainerId": 282
+    },
+    "outcome": "«Il capopalestra di Napoli usa Arkamon di tipo Oscurità.»"
    }
   },
   {

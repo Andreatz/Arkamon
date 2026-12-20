@@ -4618,7 +4618,7 @@
  {
   "id": "doc-percorso-5-leonardo",
   "mapId": "Percorso_5",
-  "nodeId": "n21",
+  "nodeId": "n25",
   "title": "Leonardo, inventore",
   "dialogue": "Leonardo ti sfida.",
   "scope": "player",
@@ -4708,7 +4708,7 @@
  {
   "id": "doc-percorso-5-massimiliano",
   "mapId": "Percorso_5",
-  "nodeId": "n25",
+  "nodeId": "n21",
   "title": "Massimiliano, esperto ippico",
   "dialogue": "Massimiliano ti sfida.",
   "scope": "player",
@@ -9300,7 +9300,7 @@
  {
   "id": "doc-percorso-10-gennaro",
   "mapId": "Percorso_10",
-  "nodeId": "n51",
+  "nodeId": "n27",
   "title": "Elettricista Gennaro",
   "dialogue": "Gennaro ti sfida.",
   "scope": "player",
@@ -9330,7 +9330,7 @@
  {
   "id": "doc-percorso-10-serena",
   "mapId": "Percorso_10",
-  "nodeId": "n93",
+  "nodeId": "n51",
   "title": "Marinaia Serena",
   "dialogue": "Serena ti sfida.",
   "scope": "player",
@@ -9360,7 +9360,7 @@
  {
   "id": "doc-percorso-10-lorenzo",
   "mapId": "Percorso_10",
-  "nodeId": "n68",
+  "nodeId": "n93",
   "title": "Allenatore Lorenzo",
   "dialogue": "«Un consiglio spassionato: a Foggia c’è gente dalle mani lunghe… tieni d’occhio la tua bici o il tuo monopattino quando entri nei locali!»",
   "scope": "player",
@@ -9389,7 +9389,7 @@
  {
   "id": "doc-percorso-10-nicola",
   "mapId": "Percorso_10",
-  "nodeId": "n84",
+  "nodeId": "n68",
   "title": "Agricoltore Nicola",
   "dialogue": "Nicola ti sfida.",
   "scope": "player",
@@ -9419,7 +9419,7 @@
  {
   "id": "doc-percorso-10-nadia",
   "mapId": "Percorso_10",
-  "nodeId": "n77",
+  "nodeId": "n84",
   "title": "Esploratrice Nadia",
   "dialogue": "Nadia ti sfida.",
   "scope": "player",
@@ -9449,7 +9449,7 @@
  {
   "id": "doc-percorso-10-ciro",
   "mapId": "Percorso_10",
-  "nodeId": "n27",
+  "nodeId": "n77",
   "title": "Fattore Ciro",
   "dialogue": "Ciro ti sfida.",
   "scope": "player",
