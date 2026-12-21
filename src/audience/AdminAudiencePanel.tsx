@@ -21,11 +21,11 @@ export function AdminAudiencePanel() {
   useEffect(() => { setAddress(serviceUrl) }, [serviceUrl])
   useEffect(() => { setDurationDraft(String(durationSeconds)) }, [durationSeconds])
   useEffect(() => {
-    if (!session) return
+    if (!session || open) return
     void useAudienceStore.getState().refreshSnapshot()
-    const timer = setInterval(() => { void useAudienceStore.getState().refreshSnapshot() }, 5000)
+    const timer = setInterval(() => { if (!document.hidden) void useAudienceStore.getState().refreshSnapshot() }, 30000)
     return () => clearInterval(timer)
-  }, [session?.sessionId])
+  }, [session?.sessionId, open])
 
   async function connect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -63,7 +63,7 @@ export function AdminAudiencePanel() {
           Sito per il collegamento
           <input type="url" required value={address} disabled={!!session || busy} onChange={(event) => setAddress(event.target.value)} placeholder="https://il-tuo-sito.example" autoComplete="url" spellCheck={false} />
         </label>
-        <p className="audience-hint">Usa l’indirizzo del sito Arkanight che ospita la votazione. Deve essere raggiungibile anche dai telefoni.</p>
+        <p className="audience-hint">Inserisci l’indirizzo HTTPS del servizio QR autonomo o di Arkanight. Deve essere raggiungibile anche dai telefoni.</p>
         {warning ? <p className="audience-warning" role="note">{warning}</p> : null}
         <label>
           Password della regia del sito
