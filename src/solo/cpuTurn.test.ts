@@ -52,13 +52,14 @@ describe('campagna in singolo', () => {
     useInteractionStore.getState().applyDocumentContent(DOCUMENT_CONTENT)
     const rng = seededRng(73)
     const outcomes = []
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 60; i++) {
       store().passaTurnoMappaLocale()
       outcomes.push(playCpuTurn(rng))
       expect(store().giocatoreAttivo).toBe(1)
       expect(store().battaglia).toBeNull()
       expect(store().interactionProgress.pendingBattle).toBeNull()
     }
+    expect(store().posizioniLocali2.Percorso_1).toBeTruthy()
     expect(outcomes.join(' ')).toMatch(/vittoria|sconfitta|catturato/)
   })
   it('cattura, scala il sacchettino e restituisce il controllo senza mostrare la battaglia', () => {

@@ -80,7 +80,24 @@ function step(read: Read, rng: () => number, summary: string[]) {
   const meeting = available.find(entry => entry.action.kind === 'duel' && state.posizione1.luogo === id && state.posizioniLocali1[id] === entry.nodeId)
   if (meeting && route(meeting.nodeId).length) return move(route(meeting.nodeId))
 
-  const last = state.interactionProgress.log2.slice(-1)[0]?.interactionId
+  // Prima di una rivincita cerca un altro avversario o un percorso inesplorato.
+  const log = state.interactionProgress.log2
+  const tried = new Set(log.filter(row => row.mapId === id).map(row => row.interactionId))
+  const last = log.slice(-1)[0]?.interactionId
+  const exits = Object.entries(exitsOf(map)).map(([node, place]) => ({ node, place, path: route(node) }))
+    .filter(exit => exit.path.length && getLocalMap(exit.place))
+    .sort((a, b) => Number(!!state.posizioniLocali2[a.place]) - Number(!!state.posizioniLocali2[b.place]) || a.path.length - b.path.length)
+  function leave(unvisited: boolean) {
+    for (const { node, path, place } of exits) {
+      if (unvisited && state.posizioniLocali2[place]) continue
+      const atExit = { ...state, posizioniLocali2: { ...state.posizioniLocali2, [id]: node } }
+      const exit = resolveLocalExit(atExit, 2, exitsOf, roadBlocks, interactions)
+      if (!exit.ok || !exit.patch) continue
+      if (path.length > 1) return move(path)
+      return state.aggiornaStato(exit.patch)
+    }
+    return false
+  }
   const price = getShopItem('sacchettino')?.price ?? Infinity
   const restock = !CAPTURE_ITEM_IDS.some(item => state.giocatore2.inventario[item])
     && state.giocatore2.monete >= price
@@ -88,8 +105,10 @@ function step(read: Read, rng: () => number, summary: string[]) {
     : action.kind === 'bush' ? !state.giocatore2.cespugliVisitati.has(id + ':' + action.bush) : action.kind === 'encounter' || (restock && action.kind === 'shop'))
     .filter(entry => !interactionRequirementMessage(state, entry, 2))
     .map(entry => ({ entry, path: route(entry.nodeId) })).filter(t => t.path.length)
-    .sort((a, b) => Number(a.entry.id === last) - Number(b.entry.id === last) || a.path.length - b.path.length)
+    .sort((a, b) => Number(tried.has(a.entry.id)) - Number(tried.has(b.entry.id))
+      || Number(a.entry.id === last) - Number(b.entry.id === last) || a.path.length - b.path.length)
   for (const { entry, path } of targets) {
+    if (tried.has(entry.id) && leave(true)) return true
     if (path.length > 1) {
       if (move(path)) return true
     } else if (!state.turnoOverworld.interazioneUsata) {
@@ -107,17 +126,7 @@ function step(read: Read, rng: () => number, summary: string[]) {
     }
   }
 
-  const exits = Object.entries(exitsOf(map)).map(([node, place]) => ({ node, place, path: route(node) }))
-    .filter(exit => exit.path.length && getLocalMap(exit.place))
-    .sort((a, b) => Number(!!state.posizioniLocali2[a.place]) - Number(!!state.posizioniLocali2[b.place]) || a.path.length - b.path.length)
-  for (const { node, path } of exits) {
-    const atExit = { ...state, posizioniLocali2: { ...state.posizioniLocali2, [id]: node } }
-    const exit = resolveLocalExit(atExit, 2, exitsOf, roadBlocks, interactions)
-    if (!exit.ok || !exit.patch) continue
-    if (path.length > 1) return move(path)
-    return state.aggiornaStato(exit.patch)
-  }
-  return false
+  return leave(false)
 }
 
 /** Un solo salvataggio e nessuna scena intermedia, anche al ripristino di un turno CPU. */
