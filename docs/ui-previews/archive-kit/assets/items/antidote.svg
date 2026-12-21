@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title"><title id="title">Antidoto</title><g stroke="#24242b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-<path d="M48 12h32v22H48z" fill="#63bb87"/>
-<path d="M48 22h32" fill="none" stroke="#a1e9ac" stroke-width="4"/>
-<path d="M47 34h34v14l14 20v33q0 15-15 15H48q-15 0-15-15V68l14-20z" fill="#80d4a2"/>
-<path d="M81 51 91 68v33q0 11-11 11H69q13-20 12-61" fill="#409d78" stroke="none"/>
-<path d="M38 75h52v24H38z" fill="#e9f5df"/>
-<path d="M59 93q-10-15 11-16 0 14-11 16zM59 93l9-12" fill="#5aaf6d" stroke="#3e7850" stroke-width="3"/>
-<path d="M43 69V64l11-15" fill="none" stroke="#d5ffe1" stroke-width="5"/>
-</g></svg>

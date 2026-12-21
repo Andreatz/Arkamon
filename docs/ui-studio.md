@@ -61,4 +61,3 @@ La cronologia conserva fino a 60 modifiche. I limiti di importazione sono 12 MB 
 
 Una composizione molto densa o con testi grandi può sovrapporre gli elementi: la tela e le misure aiutano a verificarla, ma l’editor non riprogetta automaticamente un layout personalizzato per ogni formato di schermo. Il riferimento di progettazione è 1920 × 1080.
 
-Le evidenze dei controlli locali sono riportate nel [rapporto di verifica](ui-studio-verification.md).

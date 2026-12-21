@@ -53,7 +53,7 @@ await fs.mkdir(path.dirname(path.join(root, entry.outputFile)), { recursive: tru
 await sharp(master).resize(1920, 1080, { fit: 'cover', position: 'centre' }).webp({ quality: 94, alphaQuality: 100, effort: 4 }).toFile(path.join(root, entry.outputFile))
 const bytes = await fs.readFile(path.join(root, entry.outputFile))
 const record = {
-  id, name: entry.name, type: entry.type, version, sourceToolPath: input,
+  id, name: entry.name, type: entry.type, version, 
   sourceMaster: path.relative(root, master).replaceAll('\\', '/'),
   sourceDimensions: { width: sourceMetadata.width, height: sourceMetadata.height },
   outputFile: entry.outputFile, runtimePath: entry.runtimePath, promptFile,

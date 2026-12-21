@@ -3,7 +3,6 @@
   "name": "Vyrath",
   "type": "Normale",
   "version": "hero-user-reference",
-  "sourceToolPath": "C:\\Users\\andre\\Downloads\\Sprite\\4.png",
   "sourceMaster": "output/splash-art/originals/004-vyrath-hero-user-reference.png",
   "sourceDimensions": {
     "width": 1672,
@@ -38,7 +37,7 @@
     "bottom": 0.775
   },
   "sourceKind": "user-provided-reference",
-  "sourceReference": "C:/Users/andre/Downloads/Sprite/4.png",
+  "sourceReference": "4.png",
   "reviewNotes": "User-approved framing reference: face and torso are the essential readable area; the right wing and tail may be covered by UI.",
   "reviewedAt": "2026-10-25T19:42:24.416Z"
 }
