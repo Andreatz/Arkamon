@@ -1171,6 +1171,7 @@ export const useGameStore = create<GameState>()(
       reset: () =>
         set((s) => ({
           campaignRevision: s.campaignRevision + 1,
+          soloSprite: undefined,
           giocatore1: giocatoreVuoto(1),
           giocatore2: giocatoreVuoto(2),
           giocatoreAttivo: 1,

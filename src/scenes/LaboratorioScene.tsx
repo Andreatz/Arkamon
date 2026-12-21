@@ -45,6 +45,7 @@ export function LaboratorioScene() {
   const sceneRef = useRef<HTMLDivElement>(null)
   const { reducedMotion } = useGameMotionPreferences()
   const vaiAScena = useGameStore((s) => s.vaiAScena)
+  const solo = useGameStore(s => !!s.soloSprite)
   const scegliStarter = useGameStore((s) => s.scegliStarter)
   const impostaNomeGiocatore = useGameStore((s) => s.impostaNomeGiocatore)
   const giocatore1 = useGameStore((s) => s.giocatore1)
@@ -102,6 +103,15 @@ export function LaboratorioScene() {
     setMomento({ kind: 'chosen', player, name: nome })
   }
 
+  const cpuChoosing = solo && giocatoreAttivo === 2 && !g2HaStarter && !attesaMoneta && nomiConfermati && introStep === null
+  useEffect(() => {
+    if (!cpuChoosing || appenaScelto !== null) return
+    const available = STARTER_IDS.filter(id => !starterScelti.includes(id))
+    const id = available[Math.floor(Math.random() * available.length)]
+    const timeout = window.setTimeout(() => scegli(id, getPokemon(id)!.nome), reducedMotion ? 0 : 550)
+    return () => window.clearTimeout(timeout)
+  }, [cpuChoosing, appenaScelto, reducedMotion]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const nomi = [giocatore1.nome || 'Giocatore 1', giocatore2.nome || 'Giocatore 2'] as const
   const intro = professorIntro(...nomi)
   const dopoScelta = professorAfterChoice(...nomi)
@@ -156,7 +166,7 @@ export function LaboratorioScene() {
             Giocatore 2
             <StudioSurface source="/ui/studio/Scuro/box-2.svg" width={1060} height={330} className="live-laboratory-name-field">
             <input
-              value={nomeGiocatore2}
+              value={nomeGiocatore2} readOnly={solo}
               onChange={(event) => setNomeGiocatore2(event.target.value)}
               maxLength={24}
             />
@@ -172,6 +182,7 @@ export function LaboratorioScene() {
         {tuttiHannoStarter
           ? 'Tutti hanno scelto! Si parte!'
           : attesaMoneta ? 'Testa o croce: chi sceglie per primo?'
+          : cpuChoosing ? 'La CPU sta scegliendo…'
           : `${nomeGiocatoreAttivo}, scegli il tuo Starter.`}
       </p>
       {nessunoHaScelto && !moneta && introStep === null && (
@@ -182,7 +193,7 @@ export function LaboratorioScene() {
         {STARTER_IDS.map((id, index) => {
           const specie = getPokemon(id)
           if (!specie) return null
-          const disponibile = !tuttiHannoStarter && !attesaMoneta && !starterScelti.includes(id)
+          const disponibile = !cpuChoosing && !tuttiHannoStarter && !attesaMoneta && !starterScelti.includes(id)
           const preso = starterScelti.includes(id)
           const indica = () => { if (!tuttiHannoStarter && appenaScelto === null) setMomento({ kind: 'hover', name: specie.nome, type: specie.tipo, taken: preso }) }
 

@@ -35,6 +35,7 @@ const sceneLoaders = {
   evoluzione: () => import('@scenes/EvoluzioneScene'),
   lega: () => import('@/league/LeagueScene'),
 } satisfies Partial<Record<SceneId, () => Promise<unknown>>>
+const CpuController = lazy(() => import('./solo/CpuController'))
 const LaboratorioScene = lazy(() => sceneLoaders.laboratorio().then((module) => ({ default: module.LaboratorioScene })))
 const MappaPrincipaleScene = lazy(() => sceneLoaders['mappa-principale']().then((module) => ({ default: module.MappaPrincipaleScene })))
 const BattagliaScene = lazy(() => sceneLoaders.battaglia().then((module) => ({ default: module.BattagliaScene })))
@@ -64,6 +65,7 @@ const DarklawAnimationLab = lazy(() => import('@/components/arkamon/DarklawAnima
 function App() {
   const [hash, setHash] = useState(window.location.hash)
   useEffect(() => { const sync = () => setHash(window.location.hash); window.addEventListener('hashchange', sync); return () => window.removeEventListener('hashchange', sync) }, [])
+  const solo = useGameStore(s => !!s.soloSprite)
   const scenaCorrente = useGameStore((s) => s.scenaCorrente)
   const campaignRevision = useGameStore((s) => s.campaignRevision)
   const { reducedMotion } = useGameMotionPreferences()
@@ -97,12 +99,13 @@ function App() {
       <AppliedUiDesign />
       <AdminOverlay />
       <PublicPresentationBridge />
+      {solo && <Suspense fallback={null}><CpuController /></Suspense>}
       <Suspense fallback={null}><RegiaPause /></Suspense>
       <PlayerTools />
       <Suspense fallback={null}><TiltController /><GamepadBridge /></Suspense>
       <SaveFailureNotice />
       <ChallengeBanner key={`challenge-banner-${campaignRevision}`} />
-      <Suspense fallback={null}><TurnChangeBanner key={`turn-banner-${campaignRevision}`} /></Suspense>
+      {!solo && <Suspense fallback={null}><TurnChangeBanner key={`turn-banner-${campaignRevision}`} /></Suspense>}
       <Suspense fallback={null}><AudioEventBridge /></Suspense>
       <SceneTransition key={campaignRevision} navigation={scenaCorrente} renderScene={renderPresentedScene} prepareScene={prepareScene}>
         <AudioController />

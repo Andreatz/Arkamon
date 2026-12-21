@@ -1,3 +1,4 @@
+import { usePlayerSprite } from '@/solo/usePlayerSprite'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { playSfx } from '@/utils/soundManager'
 import { useGameMotionPreferences } from '@/settings/gamePreferences'
@@ -49,8 +50,10 @@ export function BattleVsCard() {
   }, [hasMatchup, opponentTrainer])
 
   // 5 dicembre 2026: anche il giocatore compare sulla scheda, col suo ritratto; nella sfida fra giocatori anche l'avversario.
-  const playerArt = hasMatchup ? gameArtUrl(`portrait-player-${battle?.duello?.sfidante ?? activeId}`) : undefined
-  const rivalPlayerArt = hasMatchup && battle?.duello ? gameArtUrl(`portrait-player-${battle.duello.avversario}`) : undefined
+  const sprite = usePlayerSprite(battle?.duello?.sfidante ?? activeId)
+  const otherSprite = usePlayerSprite(battle?.duello?.avversario ?? 2)
+  const playerArt = hasMatchup ? gameArtUrl(`portrait-player-${sprite}`) : undefined
+  const rivalPlayerArt = hasMatchup && battle?.duello ? gameArtUrl(`portrait-player-${otherSprite}`) : undefined
 
   return (
     <div className="battle-vs" data-battle-vs={model ? (model.wild ? 'wild' : 'trainer') : 'generic'}>

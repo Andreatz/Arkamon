@@ -1,3 +1,4 @@
+import { GameArt } from '@/ui-system/GameArt'
 import { AmbientParticles } from '@/motion/ambient/AmbientParticles'
 import { RpgCommand as GameButton } from '@/components/rpg'
 import './rpgScenes.css'
@@ -44,6 +45,7 @@ export function TitoloScene() {
   const [failedBackgroundPath, setFailedBackgroundPath] = useState<string | null>(null)
   // Audit fase 6: un clic o Invio salta l'ingresso animato e porta subito ai comandi.
   const [introSkipped, setIntroSkipped] = useState(false)
+  const [choosingSprite, setChoosingSprite] = useState(false)
   const [loadOpen, setLoadOpen] = useState(false)
   const instant = reducedMotion || introSkipped
   useEffect(() => {
@@ -80,6 +82,23 @@ export function TitoloScene() {
     if (reducedMotion) video.current.pause()
     else void video.current.play().catch(() => {})
   }, [reducedMotion, backgroundPath])
+
+  const start = async (sprite?: 1 | 2) => {
+    if (haGiocatori && !await confirm({
+      title: 'Nuova partita',
+      message: 'Vuoi iniziare una nuova partita? La partita salvata verrà sostituita.',
+      confirmLabel: 'Inizia da capo',
+      danger: true,
+    })) return
+    useGameStore.getState().eseguiTransazione(read => {
+      reset()
+      if (sprite) {
+        read().aggiornaStato({ soloSprite: sprite })
+        read().impostaNomeGiocatore(2, 'CPU')
+      }
+      read().avviaAperturaPordenone()
+    })
+  }
 
   return (
     <div onPointerDown={() => setIntroSkipped(true)} className="rpg-title-scene relative w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-arka-bg via-slate-900 to-purple-950" data-title-key-art={keyArt || undefined}>
@@ -143,19 +162,11 @@ export function TitoloScene() {
       >
         <GameButton
           tone="primary" className="text-xl" data-sfx="ui.start"
-          onClick={async () => {
-            if (haGiocatori && !await confirm({
-              title: 'Nuova partita',
-              message: 'Vuoi iniziare una nuova partita? La partita salvata verrà sostituita.',
-              confirmLabel: 'Inizia da capo',
-              danger: true,
-            })) return
-            // Dal 28 novembre 2026 la partita comincia a Pordenone, nelle case dei giocatori.
-            useGameStore.getState().eseguiTransazione(() => { reset(); useGameStore.getState().avviaAperturaPordenone() })
-          }}
+          onClick={() => void start()}
         >
           Nuova Partita
         </GameButton>
+        <GameButton className="text-lg" onClick={() => setChoosingSprite(true)}>Giocatore singolo</GameButton>
         {haGiocatori && (
           <GameButton
             className="text-lg" data-sfx="ui.start"
@@ -170,6 +181,15 @@ export function TitoloScene() {
         )}
         <GameButton className="text-lg" onClick={() => setLoadOpen(true)}>Carica partita</GameButton>
       </motion.div>
+      {choosingSprite && <GameDialog title="Scegli il tuo personaggio" onClose={() => setChoosingSprite(false)}>
+        <p className="mb-4 text-center">La CPU userà l’altro personaggio.</p>
+        <div className="flex justify-center gap-6">
+          {([1, 2] as const).map(sprite => <GameButton key={sprite} onClick={() => void start(sprite)}>
+            <GameArt id={`pawn-player-${sprite}-idle`} className="mx-auto h-32 w-28 object-contain" />
+            Personaggio {sprite}
+          </GameButton>)}
+        </div>
+      </GameDialog>}
       {loadOpen && <GameDialog title="Carica partita" className="title-load-dialog" onClose={() => setLoadOpen(false)}>
         <Suspense fallback={<p role="status">Lettura degli slot…</p>}>
           <SaveSlotsPanel mode="load" onLoaded={() => setLoadOpen(false)} />

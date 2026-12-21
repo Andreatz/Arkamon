@@ -110,7 +110,7 @@ export function tentaApplicaStato(
  * - Addormentato: primo turno sempre saltato senza dado. Dal secondo,
  *   4-6 su D6 sveglia e permette di agire. Si saltano al massimo tre turni.
  *   Nei vecchi salvataggi turniRimanenti=3 indica il primo turno obbligatorio.
- * - Paralizzato: resta tale fino a una cura e conserva la priorità ridotta.
+ * - Paralizzato: agisce per secondo se paralizzato in apertura, poi verifica il tiro di attacco.
  *   Per un attacco, 1-2 sul D6 perde il turno, 3-6 permette l'azione.
  *   Le azioni non offensive passano verificaAttacco=false e non tirano per PAR.
  * - Confuso: 50% probabilità di colpirsi da solo (1d6 danno + turno
@@ -660,7 +660,7 @@ export function scegliMossaIA(
     let punteggio = dadi * 3.5 + incremento
     punteggio *= efficaciaTipo(mossa.tipo, specieDif.tipo)
     if (èMossaSoloStato(mossa)) {
-      // La paralisi è utile se sottrae la priorità all'avversario per i round futuri.
+      // Contro chi ha il vantaggio iniziale l’IA prova a bloccare i prossimi attacchi.
       // Con pochi HP residui un attacco resta preferibile; uno stato già presente blocca il nuovo.
       const difensoreHaPriorita = attaccante.stato?.tipo === 'Paralizzato' || difensore.livello > attaccante.livello
       punteggio = mossa.effetto === 'DANNO_FISSO' ? dannoFissoMossa(mossa, calcolaHPMax(difensore))

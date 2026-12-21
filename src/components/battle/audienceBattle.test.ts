@@ -131,8 +131,7 @@ describe('audience checkpoint preserves the mandatory status step on reload', ()
         initialPriority: 'B', actedThisRound: ['A'],
         evolutions: checkpoint.evolutions, rivalMessages: checkpoint.rivalMessages })
       expect(restored.audiencePending).toBeUndefined()
-      // B still finishes this round before the remembered B-first next round.
-      expect(nextBattleSide(new Set(restored.actedThisRound), 'B', restored.initialPriority)).toBe('B')
+      expect(nextBattleSide(new Set(restored.actedThisRound), 'B')).toBe('A')
     }
   })
   it('finishing or switching wins over an obsolete pending ballot', () => {
