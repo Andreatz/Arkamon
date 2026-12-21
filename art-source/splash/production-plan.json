@@ -44,7 +44,7 @@
         80
       ],
       "enforcement": "Preserve honest normalized source measurements within subjectBounds. These percentages are editorial guidance, not a fixed acceptance gate; actual browser-measured UI clearance decides whether the source fits.",
-      "reference": "C:/Users/andre/Downloads/Sprite/4.png"
+      "reference": "4.png"
     },
     "futureUiZones": {
       "guideOnly": true,

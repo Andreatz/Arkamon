@@ -1,10 +1,12 @@
-import type { Lato, StatoAlterato } from '@/types'
+import type { Lato } from '@/types'
 
-/** Each side acts once per round. Paralysis changes only the following round's priority. */
-export function nextBattleSide(acted: Set<Lato>, side: Lato, initial: Lato, statusA?: StatoAlterato, statusB?: StatoAlterato): Lato {
+/** Iniziativa all'apertura, poi alternanza anche se la paralisi cambia durante il round. */
+export function nextBattleSide(acted: Set<Lato>, side: Lato, speedBoost = false): Lato {
   acted.add(side)
-  if (acted.size < 2) return side === 'A' ? 'B' : 'A'
-  acted.clear()
-  const a = statusA === 'Paralizzato', b = statusB === 'Paralizzato'
-  return a !== b ? (a ? 'B' : 'A') : initial
+  if (acted.size === 2) {
+    acted.clear()
+    // Un Boost velocità esplicito, usato da A come seconda azione, apre il round seguente.
+    if (speedBoost) return 'A'
+  }
+  return side === 'A' ? 'B' : 'A'
 }

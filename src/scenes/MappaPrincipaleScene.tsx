@@ -1,3 +1,4 @@
+import { usePlayerSprite } from '@/solo/usePlayerSprite'
 import { puoInteragire } from '@/engine/turnoOverworld'
 import { MAIN_MAP_COORDS, type MainMapNodeKind } from '@/data/mainMapCoords'
 import { prefetchScene } from '@/components/transitions/scenePrefetch'
@@ -268,6 +269,7 @@ export function MappaPrincipaleScene() {
   const updateMainMapRoad = useAdminStore((s) => s.updateMainMapRoad)
   const updateSceneLayout = useAdminStore((s) => s.updateSceneLayout)
 
+  const sprite = usePlayerSprite(turnoOverworld.giocatoreAttivo)
   const giocatoreAttivo = turnoOverworld.giocatoreAttivo
   // Pordenone si riapre dopo la prima sfida (5 dicembre 2026).
   const pordenoneOpen = useGameStore((s) => isOpeningDuelDone(s.interactionProgress))
@@ -839,7 +841,7 @@ export function MappaPrincipaleScene() {
         zIndex={35}
       >
         <div className="world-map-status-window arka-panel flex h-full w-full min-w-0 items-center overflow-hidden px-3 py-1.5">
-          {hasGameArt(`portrait-player-${giocatoreAttivo}`) && <GameArt id={`portrait-player-${giocatoreAttivo}`} className="world-map-turn-face" />}
+          {hasGameArt(`portrait-player-${sprite}`) && <GameArt id={`portrait-player-${sprite}`} className="world-map-turn-face" />}
           <span className="arka-layout-content shrink-0 text-xs text-arka-text-muted">Turno di:</span>
           <span className="arka-layout-content ml-2 min-w-0 truncate font-bold text-arka-accent">
             {giocatore.nome}
@@ -998,7 +1000,7 @@ export function MappaPrincipaleScene() {
       {!layoutEditing && !raceCollapsed && <RaceBar className="world-map-race" onMinimize={() => setRaceCollapsed(true)} />}
       {!layoutEditing && (hudCollapsed || raceCollapsed || legendCollapsed || objectiveCollapsed) && <div className="world-map-panel-dock" aria-label="Pannelli ridotti a icona">
         {hudCollapsed && <PanelIcon label="barra del turno" onClick={() => setHudCollapsed(false)}>
-          {hasGameArt(`portrait-player-${giocatoreAttivo}`) && <GameArt id={`portrait-player-${giocatoreAttivo}`} />}<strong>{giocatore.nome}</strong><small>{turnoOverworld.azioniRimaste} {turnoOverworld.azioniRimaste === 1 ? 'azione' : 'azioni'}</small>
+          {hasGameArt(`portrait-player-${sprite}`) && <GameArt id={`portrait-player-${sprite}`} />}<strong>{giocatore.nome}</strong><small>{turnoOverworld.azioniRimaste} {turnoOverworld.azioniRimaste === 1 ? 'azione' : 'azioni'}</small>
         </PanelIcon>}
         {raceCollapsed && <PanelIcon label="testa a testa" onClick={() => setRaceCollapsed(false)}><strong>Testa a testa</strong></PanelIcon>}
         {legendCollapsed && <PanelIcon label="legenda" onClick={() => setLegendCollapsed(false)}><strong>Legenda</strong></PanelIcon>}

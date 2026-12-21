@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 199 202" width="199" height="202" role="img" aria-labelledby="title desc">
-<title id="title">Partita</title><desc id="desc">Interpretazione geometrica regolare del kit viola Arkamon: contorni coerenti, geometrie native e sfumature pulite.</desc>
-<defs>
-<linearGradient id="lilac" x1="0" y1="0" x2="0.12" y2="1"><stop offset="0" stop-color="#f4dcff"/><stop offset="0.5" stop-color="#dfb3f4"/><stop offset="1" stop-color="#b982de"/></linearGradient>
-<linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c792ee"/><stop offset="1" stop-color="#75419f"/></linearGradient>
-<linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#44235e"/><stop offset="0.52" stop-color="#2c1a45"/><stop offset="1" stop-color="#1f1536"/></linearGradient>
-<linearGradient id="purple" x1="0" y1="0" x2="0.4" y2="1"><stop stop-color="#d28cff"/><stop offset="0.46" stop-color="#b647ed"/><stop offset="1" stop-color="#7628ba"/></linearGradient>
-<linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff3ff"/><stop offset="1" stop-color="#d8b1ef"/></linearGradient>
-</defs><g transform="translate(0.000 1.500) scale(0.995000)"><path d="M22 82L95 23Q100 19 105 23L178 82Q181 85 177 90L169 96V173Q169 180 162 180H120V125H80V180H38Q31 180 31 173V96L23 90Q19 86 22 82Z" fill="url(#lilac)" stroke="#29113e" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 82L95 23Q100 19 105 23L178 82Q181 85 177 90L169 96V173Q169 180 162 180H120V125H80V180H38Q31 180 31 173V96L23 90Q19 86 22 82Z" fill="none" stroke="url(#edge)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M39 77L100 29L160 77" fill="none" stroke="#fcecff" stroke-width="4" stroke-linecap="round" opacity=".72"/></g></svg>

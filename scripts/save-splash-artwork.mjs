@@ -22,7 +22,7 @@ if(!meta.width||!meta.height||Math.abs(meta.width/meta.height-16/9)>.03)throw ne
 await fs.mkdir(path.dirname(path.join(root,entry.outputFile)),{recursive:true})
 await sharp(master).resize(1920,1080,{fit:'cover',position:'centre'}).webp({quality:94,alphaQuality:100,effort:4}).toFile(path.join(root,entry.outputFile))
 const bytes=await fs.readFile(path.join(root,entry.outputFile))
-const record={id,name:entry.name,type:entry.type,version,sourceToolPath:path.resolve(input),sourceMaster:path.relative(root,master).replaceAll('\\','/'),sourceDimensions:{width:meta.width,height:meta.height},outputFile:entry.outputFile,runtimePath:entry.runtimePath,promptFile:`art-source/splash/prompts/${stem}.txt`,width:1920,height:1080,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),status:'generated-needs-ui-review',subjectSafeZone:{left:.35,top:.28,right:.65,bottom:.8},generatedAt:new Date().toISOString()}
+const record={id,name:entry.name,type:entry.type,version,sourceMaster:path.relative(root,master).replaceAll('\\','/'),sourceDimensions:{width:meta.width,height:meta.height},outputFile:entry.outputFile,runtimePath:entry.runtimePath,promptFile:`art-source/splash/prompts/${stem}.txt`,width:1920,height:1080,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),status:'generated-needs-ui-review',subjectSafeZone:{left:.35,top:.28,right:.65,bottom:.8},generatedAt:new Date().toISOString()}
 await fs.mkdir(path.join(root,'art-source/splash/status'),{recursive:true})
 await fs.writeFile(path.join(root,`art-source/splash/status/${entry.paddedId}.json`),JSON.stringify(record,null,2)+'\n')
 console.log(JSON.stringify(record))

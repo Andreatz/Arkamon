@@ -1,9 +1,0 @@
-{
-  "reproduced": true,
-  "afterTab": {
-    "label": "Apri Arkadex",
-    "tabIndex": -1,
-    "inRovingGrid": true
-  },
-  "policy": "Actual GameDialog focus trap ignores tabindex=-1. Only isolated temporary browser storage used."
-}

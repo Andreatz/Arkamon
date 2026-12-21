@@ -31,6 +31,7 @@ export interface GameSaveState {
   matchLog: MatchLog
   giocatore1: StatoGiocatore
   giocatore2: StatoGiocatore
+  soloSprite?: 1 | 2
   giocatoreAttivo: 1 | 2
   battaglia: StatoBattaglia | null
   rivaleStarterId: number | null
@@ -382,6 +383,7 @@ export function normalizeGameSave(persisted: unknown, fallback: GameSaveState = 
   const state: GameSaveState = {
     league: normalizeLeagueState(p.league, (v) => restorePokemon(v, warn, 'Squadra del Campione'), warn),
     giocatore1: restorePlayer(p.giocatore1, fallback.giocatore1, warn), giocatore2: restorePlayer(p.giocatore2, fallback.giocatore2, warn),
+    soloSprite: p.soloSprite === 1 || p.soloSprite === 2 ? p.soloSprite : undefined,
     giocatoreAttivo: p.giocatoreAttivo === 2 ? 2 : 1,
     rivaleStarterId: finite(p.rivaleStarterId) && !!getPokemon(p.rivaleStarterId) ? p.rivaleStarterId : null,
     battaglia: restoreBattle(p.battaglia, warn), scenaCorrente: restoreNavigation(p.scenaCorrente, fallback.scenaCorrente, warn)!,
@@ -504,6 +506,7 @@ export function serializeGameState(state: GameSaveState): Record<string, unknown
   } : null
   return {
     dataVersion: GAME_DATA_VERSION,
+    ...(state.soloSprite ? { soloSprite: state.soloSprite } : {}),
     giocatore1: player(state.giocatore1), giocatore2: player(state.giocatore2), giocatoreAttivo: state.giocatoreAttivo,
     battaglia, rivaleStarterId: state.rivaleStarterId, posizione1: state.posizione1, posizione2: state.posizione2,
     turnoOverworld: state.turnoOverworld, posizioniLocali1: state.posizioniLocali1, posizioniLocali2: state.posizioniLocali2,

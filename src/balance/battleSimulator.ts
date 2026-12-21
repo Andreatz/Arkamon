@@ -6,7 +6,6 @@ import {
   calcolaHPMax,
   determinaIniziativa,
   èMossaCura,
-  indiceMossaPrioritaria,
   mosseEsaurite,
   registraUsoMossa,
   risolviStatoInizioTurno,
@@ -23,7 +22,7 @@ import type { Lato, PokemonIstanza, UsiMosse } from '@/types'
  *
  * Semplificazioni dichiarate, valide per entrambi i lati:
  * - il giocatore sceglie le mosse con la stessa IA dell'avversario e non usa la Suprema;
- * - nessun oggetto dalla Borsa, nessun boost, nessuna evoluzione a metà lotta;
+ * - nessun boost, tentativo di cattura solo se richiesto dalla campagna;
  * - al KO entra il primo Arkamon ancora in piedi, nell'ordine della squadra.
  */
 
@@ -67,7 +66,8 @@ function moveAt(pokemon: PokemonIstanza, index: 0 | 1 | 2) {
 }
 
 /** Gioca una lotta completa. A è il giocatore (guadagna livelli), B l'avversario controllato dal gioco. */
-export function simulateBattle(teamA: readonly PokemonIstanza[], teamB: readonly PokemonIstanza[], rng: Rng): SimulatedBattle {
+export function simulateBattle(teamA: readonly PokemonIstanza[], teamB: readonly PokemonIstanza[], rng: Rng,
+  capture?: (target: PokemonIstanza) => boolean | undefined, opening?: Lato): SimulatedBattle {
   let squadA = teamA.map((member) => ({ ...member }))
   let squadB = teamB.map((member) => ({ ...member }))
   let uses: UsiMosse | undefined
@@ -81,7 +81,7 @@ export function simulateBattle(teamA: readonly PokemonIstanza[], teamB: readonly
     return { winner: firstA ? 'A' : 'B', actions: 0, knockoutsByA, levelsGainedByA: 0, teamA: squadA }
   }
 
-  const initial = determinaIniziativa(firstA.livello, firstB.livello, rng, firstA.stato?.tipo, firstB.stato?.tipo)
+  const initial = opening ?? determinaIniziativa(firstA.livello, firstB.livello, rng, firstA.stato?.tipo, firstB.stato?.tipo)
   const acted = new Set<Lato>()
   let side: Lato = initial
   let actions = 0
@@ -95,13 +95,18 @@ export function simulateBattle(teamA: readonly PokemonIstanza[], teamB: readonly
   })
 
   /** Un turno di un lato. Restituisce il vincitore se la lotta è finita. */
-  const act = (who: Lato, forcedMove?: 0 | 1 | 2): Lato | null => {
+  const act = (who: Lato): Lato | null => {
     const attacker = who === 'A' ? activeA() : activeB()
     const defender = who === 'A' ? activeB() : activeA()
     if (!attacker || !defender) return attacker ? who : who === 'A' ? 'B' : 'A'
 
     const hpMax = calcolaHPMax(attacker)
-    const moveIndex = forcedMove ?? scegliMossaIA(attacker, defender, rng, mosseEsaurite(attacker, uses))
+    // Un tentativo fallito consuma l'azione. Il chiamante scala il sacchettino.
+    if (who === 'A' && capture && !attacker.stato) {
+      const caught = capture(defender)
+      if (caught !== undefined) return caught ? 'A' : null
+    }
+    const moveIndex = scegliMossaIA(attacker, defender, rng, mosseEsaurite(attacker, uses))
     const move = moveAt(attacker, moveIndex)
     const healing = !!move && èMossaCura(move)
     // Stesso ordine della scena: gli stati si risolvono prima dell'azione; la paralisi tira solo per un attacco.
@@ -153,19 +158,7 @@ export function simulateBattle(teamA: readonly PokemonIstanza[], teamB: readonly
     actions += 1
     const winner = act(side)
     if (winner) return finish(winner)
-    const a = activeA(), b = activeB()
-    let next = nextBattleSide(acted, side, initial, a?.stato?.tipo, b?.stato?.tipo)
-    // Come nella scena: un avversario paralizzato con una mossa prioritaria la usa a inizio round.
-    if (next === 'A' && acted.size === 0 && b) {
-      const priority = indiceMossaPrioritaria(b, uses)
-      if (priority !== null) {
-        actions += 1
-        const early = act('B', priority)
-        if (early) return finish(early)
-        next = nextBattleSide(acted, 'B', initial, activeA()?.stato?.tipo, activeB()?.stato?.tipo)
-      }
-    }
-    side = next
+    side = nextBattleSide(acted, side)
   }
   // Stallo (mai osservato con i dati attuali): conta come sconfitta del giocatore.
   return finish('B')

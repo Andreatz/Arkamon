@@ -27,7 +27,7 @@ describe('settled battle checkpoints', () => {
     expect(saved.pokemonB.hp).toBe(3)
     expect(restored.phase).toBe('opponent')
     expect(restored.openingComplete).toBe(true)
-    expect(nextBattleSide(new Set(restored.actedThisRound), 'B', restored.initialPriority)).toBe('A')
+    expect(nextBattleSide(new Set(restored.actedThisRound), 'B')).toBe('A')
   })
   it('restores the already-resolved PvP status stage rather than rolling it again', () => {
     const restored = reload(settledBattleCheckpoint({ ...options, pvp: true, chooseRivalMove: true, rivalMessages: ['Paralisi terminata'] }))

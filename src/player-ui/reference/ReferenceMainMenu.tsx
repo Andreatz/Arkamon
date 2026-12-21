@@ -1,3 +1,4 @@
+import { usePlayerSprite } from '@/solo/usePlayerSprite'
 import { AnimatedNumber } from '@/motion/ui/AnimatedNumber'
 import { useState, type CSSProperties } from 'react'
 import { useGameStore } from '@/store/gameStore'
@@ -47,8 +48,9 @@ function MedalStrip({ defeated }: { defeated: ReadonlySet<number> }) {
 
 /** Ritratto a mezzo busto del lotto 1; senza illustrazione resta l'avatar circolare. */
 function TrainerPortrait({ playerId }: { playerId: 1 | 2 }) {
-  const id = `portrait-player-${playerId}`
-  return hasGameArt(id) ? <GameArt id={id} className="ref-trainer-bust"/> : <img src={assetUrl(`/ui/player${playerId}_avatar.png`)} alt=""/>
+  const sprite = usePlayerSprite(playerId)
+  const id = `portrait-player-${sprite}`
+  return hasGameArt(id) ? <GameArt id={id} className="ref-trainer-bust"/> : <img src={assetUrl(`/ui/player${sprite}_avatar.png`)} alt=""/>
 }
 
 /** Scudo della Squadra (lotto 1): i compagni veri occupano le sei finestre, 3 colonne × 2 righe. */

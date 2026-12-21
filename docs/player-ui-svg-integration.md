@@ -2,7 +2,7 @@
 
 L’interfaccia degli strumenti dell’allenatore è integrata nell’applicazione React e legge la partita reale: squadra, deposito, HP, status, livelli, scoperte, inventario, monete e progressi dei due giocatori. I pannelli usano il kit di 47 SVG fornito nell’archivio dell’utente, insieme al logo, agli sfondi e alle immagini delle creature già presenti nel gioco.
 
-Questa guida descrive le sette viste integrate nell’applicazione React e il loro layout compatto. Le [anteprime grafiche autonome](ui-previews/README.md) restano consultabili come riferimento della proposta: usano dati dimostrativi, hanno catture e verifiche proprie e non sono il salvataggio di una campagna. Per utilizzare le nuove viste con i propri Arkamon occorre aprire il gioco, anziché il prototipo in `docs/ui-previews/`.
+La schermata di gioco usa il kit vettoriale di [player-kit](../public/ui/player-kit/).
 
 ## Dove aprire le schermate
 
@@ -64,33 +64,3 @@ L’acquisto riuscito salva insieme inventario, addebito e conclusione dell’in
 
 Durante una sfida il menu mostra il seed e gli strumenti dedicati alla sessione. Le viste e le operazioni della campagna sono bloccate; Impostazioni e Sfide restano disponibili. La campagna è conservata separatamente e viene ripristinata al termine o all’uscita prevista. La consultazione e le immagini non consumano la sequenza dei dadi. Per checkpoint, uscita, importazione e risultati vale la [documentazione delle sfide](arkadex-arkastore-challenges.md#sfide-a-seed).
 
-## Kit grafico e manutenzione
-
-I 47 SVG runtime sono in [`public/ui/player-kit/`](../public/ui/player-kit/), con provenienza e impronte nel [`catalog.json`](../public/ui/player-kit/catalog.json). Sono copie dei file del kit fornito: cornici, pulsanti, cerchi, icone e simboli dei tipi vengono usati come risorse vettoriali, senza sostituirli con ritagli PNG. Le creature continuano a usare i poster delle animazioni disponibili, con fallback agli sprite originali; logo e sfondi conservano gli asset esistenti.
-
-I ritratti mostrano la sagoma completa, centrata sui pixel non trasparenti di ciascuna sorgente. Un `viewBox` SVG quadrato con margine uniforme sostituisce l’ingrandimento fisso che tagliava i PNG con pochi margini. Le dimensioni native conservano le proporzioni, anche per gli sprite rettangolari. I 110 PNG originali e i 23 poster precedenti restano invariati; l’importazione delle forme 25–33 aggiunge nove poster, per **32 poster complessivi**. Se un poster non è disponibile, il fallback usa l’inquadratura del proprio PNG.
-
-[`portraitMetadata.json`](../src/player-ui/portraitMetadata.json) contiene dimensioni e limiti alpha delle **142 sorgenti**. Quando si aggiunge o sostituisce una sorgente, eseguire `node scripts/build-player-portrait-metadata.mjs`; `node scripts/build-player-portrait-metadata.mjs --check` confronta i dati con i file attuali senza modificarli. La geometria condivisa è in [`portraitFraming.ts`](../src/player-ui/portraitFraming.ts).
-
-La finestra e le sette viste sono in [`src/player-ui/`](../src/player-ui/). I componenti comuni sono in [`kit.tsx`](../src/player-ui/kit.tsx), il layout adattabile in [`player-ui.css`](../src/player-ui/player-ui.css), e gli ingressi della finestra in [`PlayerTools.tsx`](../src/settings/PlayerTools.tsx). I percorsi dei nuovi asset passano per `assetUrl`, come gli altri asset del gioco. Le schermate vengono caricate quando richieste.
-
-## Verifiche locali e pubblicazione
-
-Verifiche completate l’**11 ottobre 2026** per questa integrazione:
-
-- Controllo TypeScript completato senza errori.
-- **2.122 test verificati in 107 file**, eseguiti con isolamento e al massimo due worker. La prima suite completa è riuscita; nella ripetizione finale, un test di stress delle sfide ha superato il limite di cinque secondi mentre erano attive altre verifiche pesanti. Il relativo file è stato rieseguito isolatamente: **35 test superati**, compreso quello di stress, senza modificare le regole o il limite temporale nel codice.
-- Build di produzione con base GitHub Pages `/Arkamon-Beta/` completata senza errori, con la gestione di Esc e il layout compatto. La preview della build apre l’applicazione e gli strumenti; tutti i 47 SVG rispondono correttamente dal percorso di produzione, senza errori di pagina o richieste fallite nella verifica.
-- **47 SVG identici byte per byte** ai file dell’archivio fornito.
-- **71 prove nel browser verificate**, tra desktop e telefono, comprese battaglie, sfide, salvataggi e strumenti. Le nove prove dedicate alla geometria desktop vengono escluse dal profilo telefono: **nove esclusioni previste**. Le nuove viste coprono apertura e focus, consultazione di G2 senza mutazioni della campagna, caricamento degli SVG, layout, scambi persistenti, rifiuto degli scambi fuori fascia, cura della paralisi e acquisto dalla città. È verificato anche il blocco dell’acquisto fuori città. Le verifiche sono state completate in più esecuzioni: quella combinata ha raggiunto il limite generale di 15 minuti; il profilo telefono è stato completato separatamente e le prove del negozio sono state ripetute dopo la correzione della gerarchia dei titoli del catalogo. Il risultato non viene presentato come una singola esecuzione completa senza errori.
-- Controllo Axe: **zero violazioni rilevate nelle sette schermate**, sia su desktop sia su telefono.
-
-Le regressioni verificano che Esc chiuda soltanto la finestra in primo piano: dal deposito diretto, chiudere gli strumenti o una cronaca archiviata lascia visibile la scena e conserva il focus e i dati. Un secondo Esc torna alla città. È verificato anche lo spostamento di una riserva verso un posto vuoto della squadra: il selettore segue la destinazione effettiva assegnata dal motore, con identità, HP, status e XP invariati.
-
-I flussi sono documentati dai test [`player-ui.spec.ts`](../e2e/player-ui.spec.ts) e [`player-ui-integration.spec.ts`](../e2e/player-ui-integration.spec.ts); i controlli delle schede e della separazione dei dati sono in [`src/player-ui/__tests__/`](../src/player-ui/__tests__/) e [`TeamAnalysisDeposit.test.tsx`](../src/player-ui/TeamAnalysisDeposit.test.tsx).
-
-La regressione [`player-ui-1080.spec.ts`](../e2e/player-ui-1080.spec.ts) misura anche le dimensioni effettive dei contenitori, dei testi e dei comandi nel browser a **1920×1080, 1920×945 e 1920×900**. Usa una campagna di prova con nomi lunghi, sei membri, 35 riserve, 110 specie scoperte, tutti gli oggetti e un carrello completo. Controlla le pagine e le schede dell’Arkadex, i dettagli più lunghi, la consultazione di G2, le specie sconosciute e l’ingresso diretto nel deposito; verifica che la consultazione non modifichi il salvataggio. Nella verifica dell’11 ottobre proietta nel layout reale i limiti alpha di tutti i 110 ritratti, compresi i 23 poster allora disponibili, e verifica il fallback a uno sprite con dimensioni diverse quando il poster non è disponibile. Le catture delle sette viste sono state prodotte dalla build di produzione in tutti e tre i formati: **21 immagini**, senza scorrimento dei contenitori principali o errori di pagina.
-
-Il **12 ottobre 2026** le nove regressioni desktop sono state verificate nuovamente dopo l’importazione delle forme 25–33, con **32 poster e 78 PNG** nel catalogo visualizzato. Una prova ha richiesto una ripetizione dopo un timeout all’avvio; il dettaglio è nel [rapporto delle nuove animazioni](front-animation-import-2026-10-11.md#verifica). Le altre otto sono passate nella prima esecuzione.
-
-Questi risultati riguardano l’esecuzione locale dell’integrazione e della build; non attestano un esito CI o la disponibilità online. La pubblicazione sul sito richiede il merge della PR in `main`, seguito dal workflow di build e deploy e dalla verifica della versione pubblicata. La [configurazione Pages](github-pages-deployment.md) resta il riferimento per quel passaggio.

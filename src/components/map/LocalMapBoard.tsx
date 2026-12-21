@@ -1,3 +1,4 @@
+import { usePlayerSprite } from '@/solo/usePlayerSprite'
 import { useGameMotionPreferences } from '@/settings/gamePreferences'
 import { LocalMapAmbience } from './LocalMapAmbience'
 import { HdMapTiles } from './HdMapTiles'
@@ -135,7 +136,8 @@ function LocalMapAvatar({
 }) {
   const controls = useAnimationControls()
   const hop = useAnimationControls()
-  const pawn = stage && hasGameArt(`pawn-player-${player.id}-idle`)
+  const sprite = usePlayerSprite(player.id)
+  const pawn = stage && hasGameArt(`pawn-player-${sprite}-idle`)
   const [jumping, setJumping] = useState(false)
   const [landings, setLandings] = useState(0)
   const { reducedMotion, speed } = useGameMotionPreferences()
@@ -147,7 +149,7 @@ function LocalMapAvatar({
   const avatarSize = Math.max(22, Math.min(56, size.width * 0.045))
   // La sagoma occupa 0,7 dell'altezza; il riquadro si allarga per la posa più larga (il salto), così le due pose
   // hanno la stessa altezza.
-  const pawnWidth = pawnHeight * Math.max(0.7, ...(['idle', 'jump'] as const).map(pose => gameArtAspect(`pawn-player-${player.id}-${pose}`) ?? 0))
+  const pawnWidth = pawnHeight * Math.max(0.7, ...(['idle', 'jump'] as const).map(pose => gameArtAspect(`pawn-player-${sprite}-${pose}`) ?? 0))
   const footprint = pawn ? pawnHeight * 0.7 : avatarSize
   const offset = sameNode ? (player.id === 1 ? -footprint * 0.34 : footprint * 0.34) : 0
   const fittedOffset = Math.max(
@@ -241,12 +243,12 @@ function LocalMapAvatar({
         <span className="local-map-pawn-shadow" aria-hidden="true" />
         {landings > 0 && <span key={landings} className="local-map-pawn-dust" aria-hidden="true" />}
         <motion.span className="local-map-pawn-body" animate={hop} initial={{ y: 0, scaleX: 1, scaleY: 1 }}>
-          <GameArt id={`pawn-player-${player.id}-${jumping && hasGameArt(`pawn-player-${player.id}-jump`) ? 'jump' : 'idle'}`} className="local-map-pawn-art" />
+          <GameArt id={`pawn-player-${sprite}-${jumping && hasGameArt(`pawn-player-${sprite}-jump`) ? 'jump' : 'idle'}`} className="local-map-pawn-art" />
         </motion.span>
         {active && <span className="local-map-pawn-cue" aria-hidden="true" />}
         <span className={`local-map-avatar-label local-map-avatar-label--${player.id}`}>G{player.id}</span>
       </> : <>
-        <img src={assetUrl(`/ui/player${player.id}_avatar.png`)} alt="" draggable={false} />
+        <img src={assetUrl(`/ui/player${sprite}_avatar.png`)} alt="" draggable={false} />
         <span className={`local-map-avatar-label local-map-avatar-label--${player.id}`}>G{player.id}</span>
       </>}
     </motion.div>

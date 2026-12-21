@@ -157,6 +157,7 @@ export function BattagliaScene() {
   const battaglia = useGameStore((s) => s.battaglia)
   const challengeContext = useGameStore((s) => s.challengeContext)
   const isChallenge = !!challengeContext
+  const solo = useGameStore((s) => !!s.soloSprite && !s.challengeContext)
   const isDuel = useGameStore((s) => !!s.battaglia?.duello)
   /** Lato B comandato da qualcuno (giocatore o allenatore, non Superquattro): le sue forme «(luce)» tirano per obbedire. */
   const allenatoreB = battaglia?.leagueOpponent ?? (battaglia?.allenatoreId !== undefined ? getAllenatore(battaglia.allenatoreId) : undefined)
@@ -200,12 +201,12 @@ export function BattagliaScene() {
   const updateBattleLayout = useAdminStore((s) => s.updateBattleLayout)
   const inventarioAttivo = useGameStore((s) => (s.giocatoreAttivo === 1 ? s.giocatore1 : s.giocatore2).inventario)
   const [initialCheckpoint] = useState(() => battaglia ? restoreBattleCheckpoint(battaglia) : null)
-  /** Con il Boost velocità i tuoi Arkamon aprono ogni round (la paralisi resta più forte). */
+  /** Con il Boost velocità i tuoi Arkamon aprono ogni round. */
   const battlePriority = (): Lato => useGameStore.getState().battaglia?.boost?.velocita ? 'A' : initialCheckpoint?.initialPriority ?? 'A'
   const publicAudienceEnabled = useAudienceStore((s) => s.enabled)
   const guestAudienceEnabled = useAudienceStore((s) => s.guestEnabled)
   const guestProtocol = useAudienceStore((s) => s.snapshot?.guest?.protocol ?? s.session?.guestProtocol)
-  const audienceEnabled = !isChallenge && (audienceChannelForBattle(battaglia) === 'boss'
+  const audienceEnabled = !solo && !isChallenge && (audienceChannelForBattle(battaglia) === 'boss'
     ? guestAudienceEnabled && guestProtocol === 'private-guest-v1' : publicAudienceEnabled)
   const audienceSession = useAudienceStore((s) => s.session)
   const audienceDuration = useAudienceStore((s) => s.durationSeconds)
@@ -337,16 +338,6 @@ export function BattagliaScene() {
     latestPokemon.current.B = pokemon
     updatePkmnB(pokemon)
   }
-  function nextSide(side: 'A' | 'B', a = latestPokemon.current.A, b = latestPokemon.current.B): 'A' | 'B' {
-    // La paralisi modifica la priorità finché una cura non la rimuove.
-    const initial = battlePriority()
-    const next = nextBattleSide(actedThisRound.current, side, initial, a?.stato?.tipo, b?.stato?.tipo)
-    // Mossa prioritaria dell'IA: a inizio round un avversario paralizzato che conosce Cura paralisi
-    // la usa prima del giocatore (l'IA la sceglie sempre quando è paralizzata).
-    const bControlledByAi = battaglia?.tipo !== 'PVP' && audienceChannelForBattle(battaglia) !== 'boss' && !audienceEnabled
-    if (next === 'A' && actedThisRound.current.size === 0 && bControlledByAi && b && indiceMossaPrioritaria(b, moveUses.current) !== null) return 'B'
-    return next
-  }
   function presentStatus(result: ReturnType<typeof risolviStatoInizioTurno>, pokemon: PokemonIstanza, done: () => void) {
     statusPending.current = true
     let continued = false
@@ -459,12 +450,12 @@ export function BattagliaScene() {
         setTurnoA(false)
         setMostraMoseB(true)
         messaggiTurnoBRef.current = initialCheckpoint.rivalMessages
-      } else if (initialCheckpoint?.phase === 'pass-player') {
+      } else if (!solo && initialCheckpoint?.phase === 'pass-player') {
         setAttesaPassaggio({ direzione: 'B→A' })
-      } else if (initialCheckpoint?.phase === 'pass-rival') {
+      } else if (!solo && initialCheckpoint?.phase === 'pass-rival') {
         setAttesaPassaggio({ direzione: 'A→B', pendingB: battaglia.pokemonB })
       } else if (!turnoInizialeA && !initialCheckpoint?.outcome) {
-        if (battaglia.tipo === 'PVP') {
+        if (!solo && battaglia.tipo === 'PVP') {
           setAttesaPassaggio({ direzione: 'A→B', pendingB: battaglia.pokemonB })
         } else {
           setAttesaAvversario(battaglia.pokemonB)
@@ -491,7 +482,7 @@ export function BattagliaScene() {
     messages: infoBoxMessaggi, chronicle, onSettled: saveSettled,
     control: {
       initialPriority: battlePriority(), actedThisRound: actedThisRound.current,
-      turnA: turnoA, pvp: battaglia?.tipo === 'PVP', chooseRivalMove: mostraMoseB,
+      turnA: turnoA, pvp: !solo && battaglia?.tipo === 'PVP', chooseRivalMove: mostraMoseB,
       passDirection: attesaPassaggio?.direzione,
       switchRequest: scambioRichiesto ? { motivo: scambioRichiesto.motivo, prossimoPasso: scambioRichiesto.prossimoPasso } : undefined,
       outcome: terminata ? esito : null, openingComplete: true, evolutions: evoluzioniInAttesa,
@@ -570,7 +561,7 @@ export function BattagliaScene() {
   useEffect(() => {
     // A corrupted/disabled saved ballot still contains a B whose mandatory
     // status step was completed. NPC recovery chooses a move without re-ticking it.
-    // Nelle sfide fra giocatori (e nelle PvP) è sempre lo sfidato a scegliere dai comandi a schermo, anche senza canale QR.
+    // Nella modalità a due giocatori lo sfidato usa i comandi a schermo.
     if (!mostraMoseB || battaglia?.tipo === 'PVP' || audienceChannelForBattle(battaglia) === 'boss' || audienceEnabled && audienceSession
       || audienceChoice || !pkmnA || !pkmnB || terminata || coinOpen || statusRoll
       || azioneInCorso || actionInProgressRef.current) return
@@ -608,7 +599,7 @@ export function BattagliaScene() {
   const isSelvatico = !battaglia || battaglia.tipo === 'Selvatico'
   // 7 dicembre 2026: segnalino del sacchettino sul selvatico di una specie che il giocatore ha già catturato.
   const specieGiaCatturata = useGameStore((state) => !!pkmnB && state.arkadex[giocatoreAttivo === 1 ? 'caught1' : 'caught2'].includes(pkmnB.specieId))
-  const isPvP = !!battaglia && battaglia.tipo === 'PVP'
+  const isPvP = !solo && !!battaglia && battaglia.tipo === 'PVP'
 
   const updateInSquadra = updateBattleSquad
 
@@ -1013,6 +1004,17 @@ export function BattagliaScene() {
     })
   }
 
+  // Il dado, la moneta e le animazioni devono terminare prima del comando della CPU.
+  useEffect(() => {
+    if (!solo || !isDuel || !attesaAvversario || !pkmnA || !pkmnB || terminata || turnoA || coinOpen
+      || sceneTransitioning || statusRoll || azioneInCorso || scambioRichiesto || scambioB || diceRoll || moveVfx || pendingHealth) return
+    const timer = window.setTimeout(() => {
+      if (!actionInProgressRef.current && !statusPending.current) confermaTurnoAvversario()
+    }, reducedMotion ? 50 : 600)
+    return () => window.clearTimeout(timer)
+  }, [solo, isDuel, attesaAvversario, pkmnA, pkmnB, terminata, turnoA, coinOpen, sceneTransitioning, statusRoll,
+    azioneInCorso, scambioRichiesto, scambioB, diceRoll, moveVfx, pendingHealth, reducedMotion]) // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!pkmnA || !pkmnB) return <div className="text-white p-8">Caricamento...</div>
 
   const specieB = getPokemon(pkmnB.specieId)!
@@ -1026,7 +1028,10 @@ export function BattagliaScene() {
   }
 
   const passaTurnoAaB = (nuovoB: PokemonIstanza, delayMs = 1500) => {
-    if (nextSide('A', latestPokemon.current.A, nuovoB) === 'A') { setTurnoA(true); return }
+    if (nextBattleSide(actedThisRound.current, 'A', useGameStore.getState().battaglia?.boost?.velocita) === 'A') {
+      setTurnoA(true)
+      return
+    }
     setTurnoA(false)
     if (isPvP) {
       setAttesaPassaggio({ direzione: 'A→B', pendingB: nuovoB })
@@ -1035,9 +1040,9 @@ export function BattagliaScene() {
     scheduleFeedbackTimer(() => setAttesaAvversario(nuovoB), Math.min(delayMs, 250))
   }
 
-  const passaTurnoBaA = (updatedA = latestPokemon.current.A, updatedB = latestPokemon.current.B) => {
+  const passaTurnoBaA = () => {
     opponentTurnNumber.current += 1
-    if (nextSide('B', updatedA, updatedB) === 'B' && updatedB) { setTurnoA(false); if (isPvP) setAttesaPassaggio({ direzione: 'A→B', pendingB: updatedB }); else setAttesaAvversario(updatedB); return }
+    nextBattleSide(actedThisRound.current, 'B')
     setAttesaAvversario(null)
     if (isPvP) {
       setAttesaPassaggio({ direzione: 'B→A' })
@@ -1161,7 +1166,7 @@ export function BattagliaScene() {
    */
   const scegliRimpiazzoB = (squadra: PokemonIstanza[], ko: PokemonIstanza, continua: (scelto: PokemonIstanza) => void) => {
     const vivi = squadra.filter((pokemon) => pokemon.istanzaId !== ko.istanzaId && pokemon.hp > 0)
-    if (!isDuel || vivi.length <= 1) { continua(vivi[0]); return }
+    if (solo || !isDuel || vivi.length <= 1) { continua(vivi[0]); return }
     mostraMessaggi([`${duelOpponentName ?? 'L’avversario'} sceglie chi mandare in campo.`])
     setScambioB({ squadra, koId: ko.istanzaId, motivo: `${ko.nome} non può continuare. ${duelOpponentName ?? 'L’avversario'}, scegli il prossimo Arkamon.`, continua })
   }
@@ -1509,7 +1514,7 @@ export function BattagliaScene() {
       const nextBoost = { ...(current?.boost ?? {}), [boost]: true }
       const priority: Lato = nextBoost.velocita ? 'A' : initialCheckpoint?.initialPriority ?? 'A'
       const acted = new Set(actedThisRound.current)
-      const side = nextBattleSide(acted, 'A', priority, active.stato?.tipo, pkmnB.stato?.tipo)
+      const side = nextBattleSide(acted, 'A', nextBoost.velocita)
       const checkpoint = settledBattleCheckpoint({ initialPriority: priority, actedThisRound: acted,
         turnA: side === 'A', pvp: isPvP, chooseRivalMove: false, passDirection: side === 'B' && isPvP ? 'A→B' : undefined,
         outcome: null, openingComplete: true, evolutions: evoluzioniInAttesa, rivalMessages: [], audienceBattleId: audienceBattleId.current, opponentTurnNumber: opponentTurnNumber.current })
@@ -1546,7 +1551,7 @@ export function BattagliaScene() {
       const nextSquad = updateInSquadra(currentSquad, effect.pokemon)
       const nextA = instanceId === active.istanzaId ? effect.pokemon : active
       const acted = new Set(actedThisRound.current)
-      const side = nextBattleSide(acted, 'A', battlePriority(), nextA.stato?.tipo, pkmnB.stato?.tipo)
+      const side = nextBattleSide(acted, 'A', battaglia?.boost?.velocita)
       const checkpoint = settledBattleCheckpoint({ initialPriority: battlePriority(), actedThisRound: acted,
         turnA: side === 'A', pvp: isPvP, chooseRivalMove: false, passDirection: side === 'B' && isPvP ? 'A→B' : undefined,
         outcome: null, openingComplete: true, evolutions: evoluzioniInAttesa, rivalMessages: [], audienceBattleId: audienceBattleId.current, opponentTurnNumber: opponentTurnNumber.current })
@@ -1585,7 +1590,7 @@ export function BattagliaScene() {
     const nextSquad = updateInSquadra(squadraB, effect.pokemon)
     const nextB = instanceId === pkmnB!.istanzaId ? effect.pokemon : pkmnB!
     const acted = new Set(actedThisRound.current)
-    const side = nextBattleSide(acted, 'B', battlePriority(), pkmnA!.stato?.tipo, nextB.stato?.tipo)
+    const side = nextBattleSide(acted, 'B')
     const checkpoint = settledBattleCheckpoint({ initialPriority: battlePriority(), actedThisRound: acted,
       turnA: side === 'A', pvp: isPvP, chooseRivalMove: false, passDirection: isPvP ? (side === 'A' ? 'B→A' : 'A→B') : undefined,
       outcome: null, openingComplete: true, evolutions: evoluzioniInAttesa, rivalMessages: [], audienceBattleId: audienceBattleId.current, opponentTurnNumber: opponentTurnNumber.current + 1 })
@@ -1601,7 +1606,7 @@ export function BattagliaScene() {
     beginAction(); appendChronicle([event])
     playSfx('battle.item')
     if (effect.pokemon.hp > target.hp) playSfx('battle.heal', { delayMs: 220, pan: panForSide('B') })
-    setPkmnB(nextB); setSquadraB(nextSquad); mostraMessaggi(messages); passaTurnoBaA(pkmnA!, nextB)
+    setPkmnB(nextB); setSquadraB(nextSquad); mostraMessaggi(messages); passaTurnoBaA()
     return { ok: true, message: 'Oggetto usato.' }
   }
 
@@ -1638,7 +1643,7 @@ export function BattagliaScene() {
             mostraMessaggi([`${duelOpponentName ?? 'L\'avversario'} manda in campo ${scelto.nome}!`])
             appendChronicle([{ id: `${beginAction()}:switch-b`, kind: 'switch', side: 'B', title: `${scelto.nome} entra in campo`, messages: [], actor: logPokemon(scelto) }])
             setPkmnB(scelto)
-            passaTurnoBaA(aggiornatoA, scelto)
+            passaTurnoBaA()
           })
           return
         }
@@ -1672,7 +1677,7 @@ export function BattagliaScene() {
       }
     }
 
-    if (isPvP || audienceChannelForBattle(battaglia) === 'boss') {
+    if (isPvP || !solo && audienceChannelForBattle(battaglia) === 'boss') {
       messaggiTurnoBRef.current = statoRes.messaggi
       setMostraMoseB(true)
       return
@@ -1712,7 +1717,7 @@ export function BattagliaScene() {
       messaggiIniziali = [...messaggiIniziali, ...statoRes.messaggi]
       if (!statoRes.puoAgire) {
         mostraMessaggi(messaggiIniziali)
-        passaTurnoBaA(pkmnA, bEffettivo)
+        passaTurnoBaA()
         return
       }
     }
@@ -1800,7 +1805,7 @@ export function BattagliaScene() {
           })
           return
         }
-        passaTurnoBaA(aggiornatoA, prossimoB)
+        passaTurnoBaA()
       }
       if (bDopoAutodanno.hp <= 0) scegliRimpiazzoB(nuovaSquadraB, bDopoAutodanno, continua)
       else continua(bDopoAutodanno)
@@ -2091,7 +2096,7 @@ export function BattagliaScene() {
         >
           <InfoBox
             messaggi={infoBoxMessaggi}
-            showOpponentButton={!!attesaAvversario && !terminata}
+            showOpponentButton={!!attesaAvversario && !terminata && !(solo && isDuel)}
             onOpponentTurn={confermaTurnoAvversario}
             maxWidth={`${messageLimit}%`}
             forcePanel={layoutEditing}
@@ -2182,7 +2187,7 @@ export function BattagliaScene() {
         </BattleLayoutItem>
       )}
 
-      {(isPvP || audienceChannelForBattle(battaglia) === 'boss') && showRivalCommands && (
+      {(isPvP || !solo && audienceChannelForBattle(battaglia) === 'boss') && showRivalCommands && (
         <BattleLayoutItem
           layoutKey="enemyMoves"
           label="Mosse rivale"

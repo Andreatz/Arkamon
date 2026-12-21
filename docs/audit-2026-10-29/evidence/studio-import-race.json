@@ -1,9 +1,0 @@
-{
-  "reproduced": true,
-  "before": null,
-  "discardEnabled": true,
-  "afterDiscard": null,
-  "afterCompletion": 47,
-  "errors": [],
-  "policy": "Delayed local File.text in an isolated context; actual input change, Scarta button and real Studio store. Product unchanged."
-}

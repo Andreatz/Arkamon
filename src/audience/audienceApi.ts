@@ -4,8 +4,12 @@ import type {
 } from './types'
 
 export class AudienceApiError extends Error {
-  constructor(message: string, public readonly code: string, public readonly status = 0) {
+  readonly code: string
+  readonly status: number
+  constructor(message: string, code: string, status = 0) {
     super(message)
+    this.code = code
+    this.status = status
     this.name = 'AudienceApiError'
   }
 }
