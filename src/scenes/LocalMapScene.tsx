@@ -229,13 +229,6 @@ export function LocalMapScene({ map: gameMap, activities }: { map: LocalMapDefin
   // (richiesta dell'utente: Giovi e Luca del Team Towers non avevano il pupazzetto) anche le altre, con i requisiti
   // ancora da soddisfare: il personaggio c'è, il riquadro dice che cosa manca.
   const figures: Record<string, { src: string; name: string; portrait: string }> = {}
-  // Alla Fontana il passante condivide il punto con il sindaco. Il comizio ha
-  // la precedenza anche quando manca il secondo giocatore per la sfida.
-  const mayor = definitions.find(entry => entry.id === 'doc-civitavecchia-fontana' && entry.mapId === map.id && entry.enabled)
-  if (mayor) {
-    const portrait = interactionPortrait(mayor)
-    if (portrait) figures[mayor.nodeId] = { src: figureUrl(portrait), portrait: portraitUrl(portrait), name: 'Il Trono del Muori' }
-  }
   for (const metOnly of [true, false]) {
     for (const entry of definitions) {
       if (!entry.enabled || entry.mapId !== map.id || figures[entry.nodeId]) continue

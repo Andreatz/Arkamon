@@ -60,7 +60,7 @@ Nomi di allenatori, capipalestra e Superquattro, e alcune squadre aggiornate. L'
 ## Meccanismi (revisione 3, 1° dicembre 2026)
 
 - **Sfida 1 contro 1 fra i giocatori**. Azione `duel`: battaglia PvP fra le squadre dei due giocatori, chi interagisce è lo sfidante e l'altro sceglie le mosse quando gli si passa il controllo. Serve che entrambi siano sullo stesso pallino. Niente EXP, niente monete del motore; la squadra dell'avversario è una copia e non cambia. I premi possono andare per esito (vincitore, sconfitto) e per ruolo (sfidante, sfidato); una sfida non ripetibile si completa comunque finisca. Su ogni pallino dove ci sono entrambi compare anche **«Sfida …»**: la sfida libera (id riservato `duello-libero`, ripetibile, senza premi), che usa l'interazione del turno.
-- **Fontana di Civitavecchia (13, pallino scelto da me)**: sfida una volta per la partita; lo sfidante prende la Bicicletta, l'altro il Monopattino (ognuno il mezzo della propria fazione).
+- **Fontana di Civitavecchia, pallino 40**. Trono organizza una sfida fra i due giocatori sullo stesso punto. Chi sfida riceve la Bicicletta, l’altro il Monopattino. Il passante rimane al punto 13.
 - **Arena di Pescara (17)**: la sfida fra i giocatori; conclusa, apre il Safari. L'ingresso al Percorso 15 (vincitore al 9, perdente al 1) resta al Master.
 - **Monete degli allenatori** (`coins` dell'azione allenatore, sommate alla vincita o alla sconfitta normale, mai sotto zero): Mauro e Sofia −200 alla vittoria (non pagano), Matteo il politico −80, Salvatore −200 in più alla sconfitta.
 - **Eventi automatici nuovi**: «dopo una vittoria» sul pallino della battaglia e «alla cattura» di certe specie (`captureSpecies`; vale anche una Fusione ottenuta con Axolux). Come gli arrivi, solo dialoghi, cure, fermi, furti e prove.
@@ -74,7 +74,7 @@ Nomi di allenatori, capipalestra e Superquattro, e alcune squadre aggiornate. L'
 ## Non inseriti o adattati
 
 Le note complete, mappa per mappa, sono in `NOTES` di `spec.py`. Le principali:
-- Trono e Veronica (allenatori PvP del Database a Civitavecchia) restano fuori. Il rimborso al negozio 29 per chi ha già il mezzo e i complimenti dei passanti milanesi restano al Master.
+- Il rimborso al negozio 29 per chi ha già il mezzo e i complimenti dei passanti milanesi restano al Master.
 - Pordenone dopo il laboratorio (mamme, casa di Poggio), Percorso 3, Percorso 11, leggendari, Lega con lato sinistro/destro.
 - I sei «scappati di casa» di cui parla Vigno (decisioni dell'utente del 3 e 4 dicembre 2026): non sono un gruppo, ma individui. Zeccarossa (Percorso 4), Six (5), Aut (2, punto 40 del documento), Juddepi (10), Ggino (12) e Vincent (14); i personaggi senza nome dei Percorsi 1, 6, 7, 9 e 13 sono tolti. Il documento dà una battuta solo a Zeccarossa: le altre sono mie, dai tratti indicati dall'utente (Six ubriacone, Juddepi mangaka, Ggino «Stalin», Aut col passamontagna).
 - Stadio di Pescara (26): oltre al concerto ci sono I Fan, The Man, W4kk0, il Bagarino sospetto (battuta mia) e l'ascolto gratis fuori ai cancelli.

@@ -2,13 +2,15 @@
 
 [Gioca nel browser](https://andreatz.github.io/Arkamon/) · [Regole di gioco](docs/current-game-spec.md) · [Votazioni via QR](docs/audienceVoting.md)
 
-Arkamon è un gioco da tavolo digitale per computer. Parti da Pordenone, scegli il tuo primo Arkamon e attraversa città e percorsi per ottenere le medaglie e affrontare la Lega. Il catalogo comprende 206 specie, 516 mosse e 140 allenatori.
+Arkamon è un gioco da tavolo digitale per computer e smartphone. Parti da Pordenone, scegli il tuo primo Arkamon e attraversa città e percorsi per ottenere le medaglie e affrontare la Lega. Il catalogo comprende 206 specie, 516 mosse e 140 allenatori.
 
 ## Scegli come giocare
 
-- **Giocatore singolo** ti fa scegliere una delle due pedine. La CPU controlla l’altra, esplora la mappa e risolve i propri incontri in automatico. Ricevi un breve riepilogo. Nelle sfide dirette vedi la battaglia e scegli le tue mosse.
-- **Nuova Partita** avvia una campagna per due persone sullo stesso computer. Chi conduce una diretta può aprire il voto del pubblico per gli NPC e affidare gli avversari speciali a un ospite.
+- **Giocatore singolo** ti fa scegliere una delle due pedine. La CPU controlla l’altra, esplora la mappa e risolve i propri incontri in automatico. Dopo un’interazione o una battaglia, leggi il resoconto e premi **Continua**. Nelle sfide dirette vedi la battaglia e scegli le tue mosse.
+- **Nuova Partita** avvia una campagna per due persone sullo stesso dispositivo. Chi conduce una diretta può aprire il voto del pubblico per gli NPC e affidare gli avversari speciali a un ospite.
 - **Continua** riprende la campagna salvata. **Carica partita** permette di scegliere uno slot. I salvataggi precedenti conservano la modalità a due giocatori.
+
+Per giocare su [Android e iPhone](docs/mobile.md) tieni il telefono in orizzontale. Serve una connessione a Internet per caricare mappe, immagini e animazioni.
 
 Le istruzioni per la versione desktop sono disponibili per [Windows](docs/installer-windows.md) e [macOS](docs/installer-mac.md).
 

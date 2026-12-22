@@ -23,7 +23,7 @@ function opening() {
   store().avviaAperturaPordenone()
   for (const point of ['n3', 'n5']) expect(store().muoviAvatarMappaLocale(1, 'Pordenone', point)).toBe(true)
   store().passaTurnoMappaLocale()
-  playCpuTurn()
+  expect(playCpuTurn()).toEqual([])
   expect(store().posizioniLocali2.Pordenone).toBe('n5')
   expect(store().scenaCorrente.scena).toBe('laboratorio')
   store().scegliStarter(1)
@@ -60,7 +60,29 @@ describe('campagna in singolo', () => {
       expect(store().interactionProgress.pendingBattle).toBeNull()
     }
     expect(store().posizioniLocali2.Percorso_1).toBeTruthy()
-    expect(outcomes.join(' ')).toMatch(/vittoria|sconfitta|catturato/)
+    expect(outcomes.join(' ')).toMatch(/vinto|perso|catturato/)
+  })
+  it('riassume acquisto e spesa anche senza una battaglia', () => {
+    opening()
+    store().aggiornaBattaglia({ checkpoint: { version: 1, initialPriority: 'A', actedThisRound: [], phase: 'ended', openingComplete: true, outcome: 'vittoria', evolutions: [], rivalMessages: [] } })
+    expect(store().concludiBattaglia('vittoria').ok).toBe(true)
+    const shop = newInteractionDefinition('Venezia', 'n39', 'cpu-shop')
+    shop.action = { kind: 'shop' }
+    shop.repeatable = true
+    shop.title = 'Arkastore'
+    useInteractionStore.setState({ interactions: [shop] })
+    const cpu = store().giocatore2
+    store().aggiornaStato({
+      posizione2: { ...store().posizione2, luogo: 'Venezia' },
+      posizioniLocali2: { Venezia: 'n39' },
+      giocatore2: { ...cpu, inventario: { ...cpu.inventario, sacchettino: 0 }, monete: 1000 },
+    })
+    store().passaTurnoMappaLocale()
+    const result = playCpuTurn()
+    expect(result).toContain('Ha comprato 3 sacchettini all’Arkastore.')
+    expect(result).toContain('−' + (1000 - store().giocatore2.monete) + ' monete')
+    expect(store().giocatore2.inventario.sacchettino).toBe(3)
+    expect(store().giocatoreAttivo).toBe(1)
   })
   it('cattura, scala il sacchettino e restituisce il controllo senza mostrare la battaglia', () => {
     opening()
@@ -76,7 +98,7 @@ describe('campagna in singolo', () => {
     const result = playCpuTurn(() => 0.999)
     unsubscribe()
     expect(scenes).toEqual(['citta'])
-    expect(result).toContain('catturato')
+    expect(result).toEqual([expect.stringContaining('catturato')])
     expect(store().giocatore2.squadra).toHaveLength(2)
     expect(store().giocatore2.inventario.sacchettino).toBe(0)
     expect(store().turnoOverworld).toMatchObject({ giocatoreAttivo: 1, azioniRimaste: 2 })

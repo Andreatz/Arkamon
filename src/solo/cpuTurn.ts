@@ -59,11 +59,13 @@ function resolveCpuBattle(read: Read, rng: () => number) {
   const end = read().concludiBattaglia(outcome)
   if (!end.ok) throw Error(end.message)
   const gains = read().giocatore2.squadra.filter(p => before.some(old => old.istanzaId === p.istanzaId && old.livello < p.livello))
-  return [caught ? 'catturato ' + caught.target.nome : outcome + ' contro ' + battle.pokemonB.nome,
+  const opponent = state.interactionProgress.pendingBattle?.title
+  const name = battle.allenatoreId && opponent ? opponent : battle.pokemonB.nome
+  return [caught ? 'Ha catturato ' + caught.target.nome : (outcome === 'vittoria' ? 'Ha vinto contro ' : 'Ha perso contro ') + name,
     ...gains.map(p => p.nome + ' Lv. ' + p.livello)].join(' · ')
 }
 
-function step(read: Read, rng: () => number, summary: string[]) {
+function step(read: Read, rng: () => number, summary: string[], battleIds: Set<string>) {
   const state = read(), { interactions, roadBlocks } = useInteractionStore.getState()
   const map = getLocalMap(state.posizione2.luogo ?? '')
   if (!map) return false
@@ -116,12 +118,18 @@ function step(read: Read, rng: () => number, summary: string[]) {
         state.vaiAScena('citta', { luogo: id })
         if (!state.eseguiInterazioneConfigurata(2, entry.id).ok) continue
         const quantity = Math.min(3, Math.floor(state.giocatore2.monete / price))
-        state.acquistaOggetti(2, { sacchettino: quantity }, id, entry.id)
+        const purchase = state.acquistaOggetti(2, { sacchettino: quantity }, id, entry.id)
+        summary.push(purchase.ok
+          ? 'Ha comprato ' + quantity + (quantity === 1 ? ' sacchettino' : ' sacchettini') + ' all’Arkastore.'
+          : 'È entrata all’Arkastore senza fare acquisti.')
         state.chiudiArkastore(2)
         return true
       }
       if (!state.eseguiInterazioneConfigurata(2, entry.id).ok) continue
-      if (read().battaglia) summary.push(resolveCpuBattle(read, rng))
+      if (read().battaglia) {
+        battleIds.add(entry.id)
+        summary.push(resolveCpuBattle(read, rng))
+      } else summary.push(entry.title)
       return true
     }
   }
@@ -134,6 +142,7 @@ export function playCpuTurn(rng = Math.random) {
   const state = useGameStore.getState()
   if (!cpuPending(state)) return null
   const summary: string[] = []
+  const battleIds = new Set<string>()
   const written = state.eseguiTransazione(read => {
     state.aggiornaStato({ giocatoreAttivo: 2 })
     const place = state.posizione2.luogo
@@ -142,9 +151,19 @@ export function playCpuTurn(rng = Math.random) {
     }
     for (let i = 0; i < state.turnoOverworld.azioniRimaste; i++) {
       const turn = read().turnoOverworld
-      if (turn.giocatoreAttivo !== 2 || !turn.azioniRimaste || !step(read, rng, summary)) break
+      if (turn.giocatoreAttivo !== 2 || !turn.azioniRimaste || !step(read, rng, summary, battleIds)) break
       if (isOpeningLaboratoryReady(read())) break
     }
+    // Gli eventi all'arrivo, alla cattura e dopo la vittoria entrano nel diario
+    // anche quando il movimento attraversa un'uscita senza aprire la scena.
+    const previousLog = new Set(state.interactionProgress.log2)
+    for (const row of read().interactionProgress.log2) {
+      if (!previousLog.has(row) && !battleIds.has(row.interactionId)) {
+        summary.push(row.title)
+      }
+    }
+    const change = read().giocatore2.monete - state.giocatore2.monete
+    if (change) summary.push((change > 0 ? '+' : '−') + Math.abs(change) + ' monete')
     read().aggiornaStato({ avvisoInterazione: state.avvisoInterazione, avvisoFusione: state.avvisoFusione } as Partial<GameState>)
     if (isOpeningLaboratoryReady(read())) { read().entraNelLaboratorioIniziale(); return }
     if (read().turnoOverworld.giocatoreAttivo === 2) read().passaTurnoOverworld()
@@ -157,6 +176,5 @@ export function playCpuTurn(rng = Math.random) {
     } else read().vaiAScena('mappa-principale')
   })
   if (!written) return null
-  if (useGameStore.getState().scenaCorrente.scena === 'laboratorio') return ''
-  return summary.join(' · ') || useGameStore.getState().posizione2.luogo?.replace(/_/g, ' ') || ''
+  return [...new Set(summary)]
 }

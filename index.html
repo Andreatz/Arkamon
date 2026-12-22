@@ -4,10 +4,22 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="%BASE_URL%ui/start_location.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="%BASE_URL%ui/arkamon-app.webmanifest" />
+    <link rel="apple-touch-icon" href="%BASE_URL%ui/arkamon-app.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Arkamon" />
+    <meta name="theme-color" content="#10172c" />
     <title>Arkamon</title>
   </head>
   <body class="bg-arka-bg">
     <div id="root"></div>
+    <aside id="rotate-phone" hidden role="status">
+      <svg width="86" height="86" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" aria-hidden="true">
+        <rect x="7" y="33" width="66" height="36" rx="6" /><path d="M63 47v8M17 25a24 24 0 0 1 36-9m-2-10 4 12-13 1" />
+      </svg>
+      <strong>Ruota il telefono</strong>
+      <span>Per giocare ad Arkamon tieni lo schermo in orizzontale.</span>
+    </aside>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

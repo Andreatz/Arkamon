@@ -26,6 +26,18 @@ describe('contenuti del documento INTERAZIONI (1° dicembre 2026)', () => {
     expect(DOCUMENT_REVISION).toBeGreaterThan(BUILT_IN_REVISION)
   })
 
+  it('sposta solo il comizio di Trono al punto 40, anche nei cataloghi della revisione 20', () => {
+    const mayor = byId('doc-civitavecchia-fontana')
+    expect(mayor).toMatchObject({ mapId: 'Civitavecchia', nodeId: 'n40', action: { kind: 'duel' } })
+    expect(byId('doc-civitavecchia-passante').nodeId).toBe('n13')
+    const previous = { ...mayor, nodeId: 'n13' }
+    const migrate = (nodeId: string) => mergeDocumentContent({
+      ...fresh(), interactions: [{ ...previous, nodeId }],
+    }, DOCUMENT_CONTENT).interactions.filter(entry => entry.id === mayor.id)
+    expect(migrate('n13')).toEqual([mayor])
+    expect(migrate('n27')[0].nodeId).toBe('n27')
+  })
+
   it('mette in mappa tutti e soli gli avversari con una squadra', () => {
     const placed = DOCUMENT_CONTENT.interactions.flatMap((entry) => entry.action.kind === 'trainer' ? [entry.action.trainerId] : [])
     // Il Campione (Rivale 340) ha un pallino per ciascun giocatore nelle Sale della Lega (9 dicembre 2026).

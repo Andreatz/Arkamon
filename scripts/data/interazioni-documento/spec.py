@@ -523,7 +523,7 @@ R['Civitavecchia'] = [
             '3. Se mi nutri con legno e carta cresco e ruggisco come una belva scarlatta; ma se mi offri da bere, svanisco all’istante in un sospiro bianco. Cosa sono?»'),
       outcome='«Impressionante. La pietra si è frantumata e Redkorg è libero: corre lungo le correnti sotterranee verso il luogo dell’unione finale…»',
       solutions='ROMA (AMOR) · Vento, Acqua, Terra, Fuoco · il Fuoco'),
-    E(p=13, k='duel', slug='fontana', title='Comizio alla Fontana · Bici contro Monopattino', npc='Il Trono del Muori (sindaco)', scope='shared',
+    E(p=40, k='duel', slug='fontana', title='Comizio alla Fontana · Bici contro Monopattino', npc='Il Trono del Muori (sindaco)', scope='shared',
       rewards={'challenger': {'bicycle': 1}, 'opponent': {'scooter': 1}},
       text=('Il sindaco Il Trono del Muori arringa la folla: «Con la nostra Pista Ciclabile fino a Roma cambieremo il volto di questa nazione!» Dalla piazza: '
             '«E perché non ai monopattini?!» Scoppia il dibattito e il sindaco decreta: «Serve una dimostrazione! Un rappresentante per fazione!» Tutti fanno '
@@ -534,8 +534,8 @@ R['Civitavecchia'] = [
       text='Traghetto per la Sardegna: il biglietto costa 500 monete e vale per sempre. Sbarchi sul Percorso 7, verso Cagliari.'),
 ]
 NOTES['Civitavecchia'] = ['Prezzo del traghetto «a scelta del Master»: provvisorio 500 monete.',
-                          'Comizio alla Fontana (13, pallino scelto da me: spostalo dall’Admin se serve): sfida 1 contro 1, una volta per la partita, con entrambi i giocatori sul pallino. Chi sfida prende la Bicicletta, l’altro il Monopattino (ognuno il mezzo della propria fazione, come nel documento). Il rimborso al negozio 29 per chi aveva già il mezzo resta al Master.',
-                          'Trono e Veronica (allenatori PvP del Database a Civitavecchia) non compaiono nel documento: non inseriti.']
+                          'Comizio alla Fontana (pallino 40): sfida 1 contro 1, una volta per la partita, con entrambi i giocatori sul pallino. Chi sfida prende la Bicicletta, l’altro il Monopattino (ognuno il mezzo della propria fazione, come nel documento). Il rimborso al negozio 29 per chi aveva già il mezzo resta al Master.',
+                          'Trono organizza la sfida fra i due giocatori.']
 
 # PERCORSO 7
 R['Percorso_7'] = [

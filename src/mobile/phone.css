@@ -1,0 +1,47 @@
+html[data-phone] body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+html[data-phone] #root {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+html[data-phone] .arka-stage {
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+}
+
+html[data-phone] .arka-stage--local-map {
+  width: 100vw;
+  height: 100dvh;
+}
+
+html[data-phone] :is(button, [role=button]) { touch-action: manipulation; }
+html[data-phone] :is(input, select, textarea) { font-size: max(16px, 1rem); }
+html[data-phone] .local-map-board { touch-action: none; }
+html[data-portrait] body > :not(#rotate-phone) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+#rotate-phone:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  padding: 2rem;
+  gap: 1rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 35%, #213d65, #0b1124 80%);
+  color: #f5f8ff;
+  text-align: center;
+  font: 500 18px/1.45 system-ui, sans-serif;
+}
+#rotate-phone strong { font-size: 1.6em; }
+#rotate-phone span { max-width: 24em; }
+#rotate-phone svg { color: #ffcf65; }

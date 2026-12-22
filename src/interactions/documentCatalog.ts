@@ -15,7 +15,8 @@ import documentChanges from './documentUpdates.json'
  * furto a Foggia, gara delle Fusioni, Teletrasporto, Gran Recap). Le voci cambiate si aggiornano nei
  * cataloghi salvati solo se identiche alla revisione 2.
  */
-export const DOCUMENT_REVISION = 20
+export const DOCUMENT_REVISION = 21
+// Revisione 21: il comizio di Trono si svolge al punto 40 di Civitavecchia.
 // Revisione 20: nuovi livelli del Database e ordine delle sfide nei Percorsi 5 e 10.
 // Revisione 19 (11 dicembre 2026, richiesta dell'utente): i 5 volantini di Eleonora a Piacenza li ricevono entrambi i giocatori
 // quando uno dei due le parla (interazione condivisa con premio per entrambi).
@@ -146,5 +147,3 @@ export const DOCUMENT_CONTENT: DocumentContent = {
       requirements: { ...postazione.requirements, completedInteractions: lieutenants } },
   }],
 }
-
-

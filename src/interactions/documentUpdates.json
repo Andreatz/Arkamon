@@ -9109,6 +9109,110 @@
   },
   {
    "before": {
+    "id": "doc-civitavecchia-fontana",
+    "mapId": "Civitavecchia",
+    "nodeId": "n13",
+    "title": "Comizio alla Fontana · Bici contro Monopattino",
+    "dialogue": "Il sindaco Il Trono del Muori arringa la folla: «Con la nostra Pista Ciclabile fino a Roma cambieremo il volto di questa nazione!» Dalla piazza: «E perché non ai monopattini?!» Scoppia il dibattito e il sindaco decreta: «Serve una dimostrazione! Un rappresentante per fazione!» Tutti fanno un passo indietro e restate soli al centro della piazza. Chi lancia la sfida rappresenta la Bicicletta, l’altro il Monopattino.",
+    "scope": "shared",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "duel",
+     "rewards": {
+      "winner": {
+       "coins": 0,
+       "items": {}
+      },
+      "loser": {
+       "coins": 0,
+       "items": {}
+      },
+      "challenger": {
+       "coins": 0,
+       "items": {
+        "bicycle": 1
+       }
+      },
+      "opponent": {
+       "coins": 0,
+       "items": {
+        "scooter": 1
+       }
+      }
+     }
+    },
+    "outcome": "Il sindaco consegna i mezzi: a ciascuno quello della propria fazione, comunque sia finita."
+   },
+   "after": {
+    "id": "doc-civitavecchia-fontana",
+    "mapId": "Civitavecchia",
+    "nodeId": "n40",
+    "title": "Comizio alla Fontana · Bici contro Monopattino",
+    "dialogue": "Il sindaco Il Trono del Muori arringa la folla: «Con la nostra Pista Ciclabile fino a Roma cambieremo il volto di questa nazione!» Dalla piazza: «E perché non ai monopattini?!» Scoppia il dibattito e il sindaco decreta: «Serve una dimostrazione! Un rappresentante per fazione!» Tutti fanno un passo indietro e restate soli al centro della piazza. Chi lancia la sfida rappresenta la Bicicletta, l’altro il Monopattino.",
+    "scope": "shared",
+    "enabled": true,
+    "repeatable": false,
+    "requirements": {
+     "gymIds": [],
+     "minLevel": 0,
+     "minCoins": 0,
+     "items": {},
+     "completedInteractions": []
+    },
+    "cost": {
+     "coins": 0,
+     "items": {}
+    },
+    "reward": {
+     "coins": 0,
+     "items": {}
+    },
+    "action": {
+     "kind": "duel",
+     "rewards": {
+      "winner": {
+       "coins": 0,
+       "items": {}
+      },
+      "loser": {
+       "coins": 0,
+       "items": {}
+      },
+      "challenger": {
+       "coins": 0,
+       "items": {
+        "bicycle": 1
+       }
+      },
+      "opponent": {
+       "coins": 0,
+       "items": {
+        "scooter": 1
+       }
+      }
+     }
+    },
+    "outcome": "Il sindaco consegna i mezzi: a ciascuno quello della propria fazione, comunque sia finita."
+   }
+  },
+  {
+   "before": {
     "id": "doc-nascondiglio-team-towers-abbonamento",
     "mapId": "Nascondiglio_Team_Towers",
     "nodeId": "n72",
