@@ -16,7 +16,9 @@ export function installPhoneLayout() {
   }
   let width = 1280
   const update = () => {
-    const blocked = portrait.matches
+    // Dopo una rotazione WebKit può mantenere la vecchia media query finché
+    // il meta viewport non viene aggiornato. La finestra ha già le nuove misure.
+    const blocked = window.innerHeight >= window.innerWidth
     root.toggleAttribute('data-portrait', blocked)
     notice.hidden = !blocked
     // In orizzontale lascia almeno 720 px logici di altezza al gioco.
@@ -31,12 +33,13 @@ export function installPhoneLayout() {
   }
   update()
   portrait.addEventListener('change', update)
+  window.addEventListener('orientationchange', () => requestAnimationFrame(update))
   // WebKit può aggiornare le dimensioni di layout un fotogramma dopo resize.
   window.addEventListener('resize', () => requestAnimationFrame(update))
   visual?.addEventListener('resize', trackZoom)
   window.addEventListener('pageshow', update)
   const blockInput = (event: Event) => {
-    if (!portrait.matches) return
+    if (notice.hidden) return
     event.preventDefault()
     event.stopImmediatePropagation()
   }
