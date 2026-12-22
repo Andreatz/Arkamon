@@ -28,12 +28,14 @@ def build(target):
     index = DIST / "index.html"
     if 'src="/Arkamon/assets/' not in index.read_text(encoding="utf-8"):
         raise SystemExit("Compila il sito con GITHUB_PAGES=true prima di creare l'APK.")
-    files = [index, DIST / "ui/arkamon-app.png", DIST / "ui/arkamon-app.webmanifest"]
+    files = [index, DIST / "ui/arkamon-app.webmanifest", DIST / "ui/arkamon-app.png",
+             DIST / "ui/arkamon-app-192.png", DIST / "ui/arkamon-app-32.png"]
     files.extend(p for p in (DIST / "assets").rglob("*") if p.is_file())
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         out = Path(temp)
-        icon = out / "res/drawable-nodpi/arkamon.png"
+        shutil.copytree(HERE / "res", out / "res")
+        icon = out / "res/drawable-nodpi/arkamon_art.png"
         icon.parent.mkdir(parents=True)
         shutil.copyfile(DIST / "ui/arkamon-app.png", icon)
         unsigned = out / "unsigned.apk"

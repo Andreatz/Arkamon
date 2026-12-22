@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="it.arkamon.mobile" android:versionCode="1" android:versionName="1.0">
+    package="it.arkamon.mobile" android:versionCode="2" android:versionName="1.1">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <application android:label="Arkamon" android:icon="@drawable/arkamon"
+    <application android:label="Arkamon" android:icon="@mipmap/arkamon" android:roundIcon="@mipmap/arkamon"
         android:hardwareAccelerated="true" android:usesCleartextTraffic="false"
         android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <activity android:name=".MainActivity" android:exported="true"

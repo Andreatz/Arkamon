@@ -35,7 +35,7 @@ public final class MainActivity extends Activity {
                 String path = url.getPath().substring("/Arkamon/".length());
                 if (path.contains("..") || path.contains("\\")) return missing();
                 if (!path.equals("index.html") && !path.startsWith("assets/") &&
-                        !path.equals("ui/arkamon-app.png") && !path.equals("ui/arkamon-app.webmanifest")) return null;
+                        !path.startsWith("ui/arkamon-app")) return null;
                 String type = path.endsWith(".js") ? "application/javascript"
                         : path.endsWith(".css") ? "text/css"
                         : path.endsWith(".woff2") ? "font/woff2"
