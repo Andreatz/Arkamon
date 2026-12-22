@@ -9,17 +9,31 @@ export function installPhoneLayout() {
   const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')!
   const portrait = matchMedia('(orientation: portrait)')
   root.dataset.phone = ''
+  const visual = window.visualViewport
+  const trackZoom = () => {
+    // A zoom attivo il trascinamento deve spostare la pagina anche sopra la mappa.
+    root.toggleAttribute('data-magnified', !!visual && visual.width < root.clientWidth * 0.98)
+  }
+  let width = 1280
   const update = () => {
     const blocked = portrait.matches
     root.toggleAttribute('data-portrait', blocked)
     notice.hidden = !blocked
-    // Il layout desktop usa anche finestre montate direttamente in body.
-    // Una sola larghezza logica mantiene allineate le coordinate dei tocchi.
-    const content = blocked ? 'width=device-width, initial-scale=1.0' : 'width=1280'
+    // In orizzontale lascia almeno 720 px logici di altezza al gioco.
+    // Usa il viewport di layout, che non cambia durante il pinch.
+    if (!blocked && root.clientHeight && !document.activeElement?.matches('input, textarea')) {
+      const target = Math.max(1280, Math.round(720 * root.clientWidth / root.clientHeight))
+      if (Math.abs(width - target) > 8) width = target
+    }
+    const content = blocked ? 'width=device-width, initial-scale=1.0' : `width=${width}, user-scalable=yes`
     if (viewport.content !== content) viewport.content = content
+    trackZoom()
   }
   update()
   portrait.addEventListener('change', update)
+  // WebKit può aggiornare le dimensioni di layout un fotogramma dopo resize.
+  window.addEventListener('resize', () => requestAnimationFrame(update))
+  visual?.addEventListener('resize', trackZoom)
   window.addEventListener('pageshow', update)
   const blockInput = (event: Event) => {
     if (!portrait.matches) return

@@ -21,7 +21,73 @@ html[data-phone] .arka-stage--local-map {
 
 html[data-phone] :is(button, [role=button]) { touch-action: manipulation; }
 html[data-phone] :is(input, select, textarea) { font-size: max(16px, 1rem); }
-html[data-phone] .local-map-board { touch-action: none; }
+/* Il primo dito trascina la plancia, due dita controllano lo zoom del browser. */
+html[data-phone] :is(.local-map-board, .local-map-node, .ref-local-squad button[data-reorderable]) {
+  touch-action: pinch-zoom !important;
+}
+html[data-phone][data-magnified] :is(.local-map-board, .local-map-node, .ref-local-squad button[data-reorderable]) {
+  touch-action: manipulation !important;
+}
+html[data-phone] .interaction-popup-stage { max-width: 98%; }
+html[data-phone] .live-laboratory-form {
+  width: min(94%, 880px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+html[data-phone] .live-laboratory-form > :is(p, button) {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+html[data-phone] .live-laboratory-form label { text-align: center; }
+html[data-phone] .live-laboratory-name-field input { font-size: 24px; }
+
+/* La scheda del Professore e il comando della moneta restano accanto alle tre capsule. */
+html[data-phone] .live-laboratory-content:has(.live-laboratory-capsules) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto;
+  gap: 12px 24px;
+  align-content: center;
+  justify-items: center;
+  padding: 18px 32px;
+}
+html[data-phone] .live-laboratory-heading { grid-column: 1 / -1; }
+html[data-phone] .live-laboratory-capsules {
+  grid-column: 1;
+  grid-row: 2 / 5;
+  gap: 8px;
+  width: min(100%, 790px);
+  margin: 0;
+}
+html[data-phone] .live-laboratory-capsule {
+  border: 2px solid #769eb8;
+  background: radial-gradient(ellipse at 50% 40%, #245a78, #0a2038 65%, #06142a);
+  box-shadow: inset 0 0 0 5px #071727, 0 6px 12px #02091680;
+}
+html[data-phone] .live-laboratory-capsule:disabled {
+  opacity: .8;
+  filter: saturate(.55);
+}
+html[data-phone] .live-laboratory-capsule:enabled { border-color: #e4bf7f; }
+html[data-phone] .live-laboratory-prompt {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 24px;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+html[data-phone] [data-lab-coin] { grid-column: 2; grid-row: 3; }
+html[data-phone] .live-laboratory-professor {
+  grid-column: 2;
+  grid-row: 4;
+  margin: 0;
+  width: 100%;
+  background: #071727e6;
+  border: 2px solid #65869d;
+  border-radius: 12px;
+}
+html[data-phone] .live-laboratory-professor p { font-size: 19px; overflow-wrap: anywhere; }
 html[data-portrait] body > :not(#rotate-phone) {
   visibility: hidden !important;
   pointer-events: none !important;

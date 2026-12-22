@@ -158,7 +158,7 @@ export function LaboratorioScene() {
               value={nomeGiocatore1}
               onChange={(event) => setNomeGiocatore1(event.target.value)}
               maxLength={24}
-              autoFocus
+              autoFocus={typeof document === 'undefined' || !document.documentElement.hasAttribute('data-phone')}
             />
             </StudioSurface>
           </label>

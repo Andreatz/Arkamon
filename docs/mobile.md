@@ -2,6 +2,8 @@
 
 Gioca con il telefono in orizzontale. Se vedi **Ruota il telefono**, disattiva il blocco della rotazione e gira il dispositivo. Il gioco richiede una connessione a Internet per mappe, immagini, musica e animazioni. I salvataggi restano sul dispositivo nell’app o nel browser che usi per giocare.
 
+Allarga due dita per ingrandire e riavvicinale per tornare alla vista completa. Quando hai ingrandito la schermata puoi trascinarla con un dito. Alla scala iniziale il trascinamento sulla plancia torna a spostare la mappa.
+
 ## iPhone
 
 Apri [Arkamon](https://andreatz.github.io/Arkamon/) in Safari, tocca **Condividi** e scegli **Aggiungi alla schermata Home**. Se disponibile, attiva **Apri come app web**. Tocca **Aggiungi** e avvia Arkamon dall’icona sulla Home.
